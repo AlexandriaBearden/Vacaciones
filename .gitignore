@@ -1,0 +1,16 @@
+# IntelliJ
+.idea/
+*.iml
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Node
+**/node_modules/
+
+# Spring build
+**/target/
+
+# Secrets
+**/application.properties
