@@ -11,6 +11,14 @@ export interface Trip {
   notes?: string;
 }
 
+export interface Activity {
+  id?: number;
+  name: string;
+  activityDate: string;
+  location: string;
+  notes?: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -41,4 +49,13 @@ export class TripService {
   deleteTrip(id:number) {
     return this.http.delete<void>(`${this.tripsURL}/${id}`);
   }
+
+  getActivitiesByTrip(tripId: number): Observable<Activity[]> {
+    return this.http.get<Activity[]>(`${this.tripsURL}/${tripId}/activities`);
+  }
+
+  createActivity(tripId: number, activity: Activity): Observable<Activity> {
+    return this.http.post<Activity>(`${this.tripsURL}/${tripId}/activities`, activity);
+  }
+
 }
