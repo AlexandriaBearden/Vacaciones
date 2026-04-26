@@ -38,7 +38,7 @@ export class TripService {
     return this.http.put<Trip>(`${this.tripsURL}/${id}`, trip);
   }
 
-  deleteTrip(id:number){
-    return  this.http.delete(`${this.tripsURL}/${id}`);
+  deleteTrip(id:number) {
+    return this.http.delete<void>(`${this.tripsURL}/${id}`);
   }
 }

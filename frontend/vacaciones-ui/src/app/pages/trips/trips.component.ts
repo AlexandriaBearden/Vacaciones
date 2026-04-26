@@ -122,6 +122,23 @@ export class TripsComponent {
     });
   }
 
+  deleteTrip(id?: number): void {
+    if (!id) return;
+
+    const confirmed = window.confirm("Are you sure you want to delete this trip?");
+    if (!confirmed) return;
+
+    this.tripsService.deleteTrip(id).subscribe({
+      next: () => {
+        this.trips = this.trips.filter(trip => trip.id !== id);
+        this.message = 'Trip deleted successfully!';
+      }, error: (err) => {
+        console.error('Error deleting trip:', err);
+        this.message = 'Trip could not be deleted.';
+      }
+    });
+  }
+
   loadTrips(): void {
     this.tripsService.getAll().subscribe({
       next: (data) => {
