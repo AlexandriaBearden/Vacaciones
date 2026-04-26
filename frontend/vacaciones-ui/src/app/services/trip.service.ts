@@ -58,4 +58,8 @@ export class TripService {
     return this.http.post<Activity>(`${this.tripsURL}/${tripId}/activities`, activity);
   }
 
+  updateActivity(id: number, activity: Activity): Observable<Activity> {
+    return this.http.put<Activity>(`${this.apiUrl}/activities/${id}`, activity);
+  }
+
 }
