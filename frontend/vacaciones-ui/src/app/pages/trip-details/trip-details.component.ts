@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
+import {Component, OnInit} from '@angular/core';
 import { CommonModule } from '@angular/common'
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { TripService, Activity } from "../../services/trip.service";
 
@@ -12,11 +12,13 @@ import { TripService, Activity } from "../../services/trip.service";
   styleUrls: ['./trip-details.component.css']
 })
 
-export class TripDetailsComponent {
+export class TripDetailsComponent implements OnInit {
 
   tripId!: number;
   activities: Activity[] = [];
   message = '';
+  isEditingActivity = false;
+  editingActivityId?: number;
 
   newActivity: Activity = {
     name: '',
@@ -65,6 +67,61 @@ export class TripDetailsComponent {
         this.message = 'Activity could not be saved.'
       }
     });
+  }
+
+  editActivity(activity: Activity): void {
+    this.newActivity = {
+      name: activity.name,
+      activityDate: activity.activityDate,
+      location: activity.location,
+      notes: activity.notes ?? ''
+    };
+
+    this.isEditingActivity = true;
+    this.editingActivityId = activity.id;
+    this.message = '';
+  }
+
+  updateActivity(): void {
+
+    this.message = '';
+
+    if (!this.editingActivityId) return;
+
+    if (
+      !this.newActivity.name.trim() ||
+      !this.newActivity.location.trim() ||
+      !this.newActivity.activityDate
+    ) {
+      this.message = 'Please complete all fields.'
+      return;
+    }
+
+    this.tripService.updateActivity(this.editingActivityId, this.newActivity).subscribe({
+      next: (updatedActivity) => {
+        this.activities = this.activities.map(activity =>
+          activity.id === this.editingActivityId ? updatedActivity : activity
+        );
+
+        this.resetActivityForm();
+        this.message = 'Activity updated successfully!';
+      }, error: (err) => {
+          console.error('Error updating activity:', err);
+          this.message = 'Activity could not be updated.';
+      }
+    });
+  }
+
+  resetActivityForm(): void {
+    this.newActivity = {
+      name: '',
+      activityDate: '',
+      location: '',
+      notes: ''
+    };
+
+    this.isEditingActivity = false;
+    this.editingActivityId = undefined;
   }
 
   loadActivities(): void {

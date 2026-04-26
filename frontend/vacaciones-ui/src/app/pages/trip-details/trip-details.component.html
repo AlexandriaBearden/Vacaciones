@@ -4,20 +4,25 @@
 
 <h3> Add Activity </h3>
 
-<form (ngSubmit)="addActivity()">
+<form (ngSubmit)="isEditingActivity ? updateActivity() : addActivity()">
 
   <input name="name" [(ngModel)]="newActivity.name" placeholder="Activity Name">
   <input name="location" [(ngModel)]="newActivity.location" placeholder="Location">
   <input type="date" name="activityDate" [(ngModel)]="newActivity.activityDate">
   <textarea name="notes" [(ngModel)]="newActivity.notes" placeholder="Notes"></textarea>
 
-  <button type="submit"> Add Activity </button>
+  <button type="submit">
+    {{ isEditingActivity ? 'Update Activity' : 'Add Activity' }}
+  </button>
 
 </form>
 
 <ul *ngIf="activities.length > 0">
   <li *ngFor="let activity of activities">
     {{ activity.name }} - {{ activity.location }} ({{ activity.activityDate }})
+
+    <button type="button" (click)="editActivity(activity)"> Edit </button>
+
   </li>
 </ul>
 
