@@ -11,9 +11,9 @@
   <p class="message" *ngIf="message"> {{ message }}</p>
 
   <section class="form-panel">
-    <h3> Add New Trip </h3>
+    <h3> {{ isEditing ? 'Edit Trip' : 'Add New Trip' }} </h3>
 
-    <form (ngSubmit)="addTrip()">
+    <form (ngSubmit)="isEditing ? updateTrip() : addTrip()">
 
       <div class="form-group">
         <label for="title"> Title </label>
@@ -41,7 +41,8 @@
       </div>
 
       <div class="button-row">
-        <button type="submit"> Save Trip </button>
+        <button type="submit"> {{ isEditing ? 'Update Trip' : 'Save Trip' }} </button>
+        <button type="button" (click)="resetForm()"> Cancel </button>
       </div>
     </form>
   </section>
@@ -60,6 +61,11 @@
         <p><strong> Destination: </strong> {{ trip.destination }}</p>
         <p><strong> Dates: </strong> {{ trip.startDate }} - {{trip.endDate }}</p>
         <p *ngIf="trip.notes"><strong> Notes: </strong> {{ trip.notes }}</p>
+
+        <div class="button-row">
+          <button type="button" (click)="editTrip(trip)"> Edit </button>
+        </div>
+
       </article>
     </div>
   </section>

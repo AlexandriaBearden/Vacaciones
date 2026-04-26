@@ -12,7 +12,7 @@ import { TripService, Trip } from "../../services/trip.service";
 })
 
 export class TripsComponent {
-  trips: any[] = [];
+  trips: Trip[] = [];
 
   newTrip: Trip = {
     title: '',
@@ -23,6 +23,8 @@ export class TripsComponent {
   };
 
   message = '';
+  isEditing = false;
+  editingTripId?: number;
 
   constructor(private tripsService: TripService) {
   }
@@ -71,6 +73,55 @@ export class TripsComponent {
     });
   }
 
+  editTrip(trip: Trip): void {
+    this.newTrip = {
+      title: trip.title,
+      destination: trip.destination,
+      startDate: trip.startDate,
+      endDate: trip.endDate,
+      notes: trip.notes ?? ''
+    };
+
+    this.isEditing = true;
+    this.editingTripId = trip.id;
+    this.message = '';
+  }
+
+  updateTrip(): void {
+    this.message = '';
+
+    if(!this.editingTripId) return;
+
+    if (
+      !this.newTrip.title.trim() ||
+      !this.newTrip.destination.trim() ||
+      !this.newTrip.startDate ||
+      !this.newTrip.endDate
+    ) {
+      this.message = 'Please complete all required fields.';
+      return;
+    }
+
+    if (new Date(this.newTrip.endDate) < new Date(this.newTrip.startDate)) {
+      this.message = 'End date cannot be before start date.';
+      return;
+    }
+
+    this.tripsService.updateTrip(this.editingTripId, this.newTrip).subscribe({
+      next: (updatedTrip) => {
+        this.trips = this.trips.map(trip =>
+          trip.id === this.editingTripId ? updatedTrip : trip
+        );
+
+        this.resetForm();
+        this.message = 'Trip updated successfully!';
+      }, error: (err) => {
+        console.error('Error updatin trips:', err);
+        this.message = 'Trip could not be updated.';
+      }
+    });
+  }
+
   loadTrips(): void {
     this.tripsService.getAll().subscribe({
       next: (data) => {
@@ -80,5 +131,18 @@ export class TripsComponent {
         this.message = 'Could not load trips';
       }
     });
+  }
+
+  resetForm(): void {
+    this.newTrip = {
+      title: '',
+      destination: '',
+      startDate: '',
+      endDate: '',
+      notes: ''
+    };
+
+    this.isEditing = false;
+    this.editingTripId = undefined;
   }
 }
