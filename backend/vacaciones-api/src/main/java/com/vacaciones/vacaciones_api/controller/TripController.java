@@ -13,9 +13,11 @@ import java.util.List;
 public class TripController {
 
     private final TripRepository repository;
+    private final TripRepository tripRepository;
 
-    public TripController(TripRepository repository) {
+    public TripController(TripRepository repository, TripRepository tripRepository) {
         this.repository = repository;
+        this.tripRepository = tripRepository;
     }
 
     @GetMapping
@@ -41,5 +43,10 @@ public class TripController {
                 })
                 .orElse(ResponseEntity.notFound().build());
 
+    }
+
+    @DeleteMapping("/{id}")
+    public void deleteTrip(@PathVariable Long id) {
+        tripRepository.deleteById(id);
     }
 }
