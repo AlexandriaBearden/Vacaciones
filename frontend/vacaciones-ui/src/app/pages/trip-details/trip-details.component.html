@@ -1,1 +1,13 @@
-<p>trip-details works!</p>
+<h2> Trip Activities </h2>
+
+<p *ngIf="message"> {{ message }} </p>
+
+<ul *ngIf="activities.length > 0">
+  <li *ngFor="let activity of activities">
+    {{ activity.name }} - {{ activity.location }} ({{ activity.activityDate }})
+  </li>
+</ul>
+
+<p *ngIf="activities.length === 0">
+  No activities yet.
+</p>
