@@ -62,4 +62,8 @@ export class TripService {
     return this.http.put<Activity>(`${this.apiUrl}/activities/${id}`, activity);
   }
 
+  deleteActivity(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/activities/${id}`);
+  }
+
 }

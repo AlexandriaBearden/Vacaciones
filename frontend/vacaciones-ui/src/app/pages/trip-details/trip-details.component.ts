@@ -112,6 +112,23 @@ export class TripDetailsComponent implements OnInit {
     });
   }
 
+  deleteActivity(id?: number): void {
+    if (!id) return;
+
+    const confirmed = window.confirm('Are you sure you want to delete this activity?');
+    if (!confirmed) return;
+
+    this.tripService.deleteActivity(id).subscribe({
+      next: () => {
+        this.activities = this.activities.filter(activity => activity.id !== id);
+        this.message = 'Activity deleted successfully!';
+      }, error: (err) => {
+        console.error('Error deleting activity:', err);
+        this.message = 'Activity could not be deleted.';
+      }
+    });
+  }
+
   resetActivityForm(): void {
     this.newActivity = {
       name: '',
