@@ -22,6 +22,8 @@
     {{ activity.name }} - {{ activity.location }} ({{ activity.activityDate }})
 
     <button type="button" (click)="editActivity(activity)"> Edit </button>
+    <button type="button" (click)="deleteActivity(activity.id)"> Delete </button>
+
 
   </li>
 </ul>
