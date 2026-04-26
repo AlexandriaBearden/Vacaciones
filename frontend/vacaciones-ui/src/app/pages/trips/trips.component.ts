@@ -35,6 +35,22 @@ export class TripsComponent {
 
     this.message = '';
 
+    if (
+      !this.newTrip.title.trim() ||
+      !this.newTrip.destination.trim() ||
+      !this.newTrip.startDate ||
+      !this.newTrip.endDate
+    ) {
+      this.message = 'Please complete all required fields.';
+      return;
+    }
+
+    if (new Date(this.newTrip.endDate) < new Date(this.newTrip.startDate)) {
+      this.message = 'End date cannot be before the start date.';
+      return;
+    }
+
+
     this.tripsService.createTrip(this.newTrip).subscribe({
       next: (createdTrip) => {
         this.trips = [...this.trips, createdTrip];
