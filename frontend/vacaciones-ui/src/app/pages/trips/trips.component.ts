@@ -1,12 +1,13 @@
 import { Component } from '@angular/core';
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
+import {Router, RouterModule} from "@angular/router";
 import { TripService, Trip } from "../../services/trip.service";
 
 @Component({
   selector: 'app-trips',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './trips.component.html',
   styleUrl: './trips.component.css'
 })

@@ -63,6 +63,7 @@
         <p *ngIf="trip.notes"><strong> Notes: </strong> {{ trip.notes }}</p>
 
         <div class="button-row">
+            <a [routerLink]="['/trips', trip.id]">View Details</a>
           <button type="button" (click)="editTrip(trip)"> Edit </button>
           <button type="button" (click)="deleteTrip(trip.id)"> Delete </button>
         </div>
