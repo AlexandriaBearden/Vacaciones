@@ -1,4 +1,11 @@
 package com.vacaciones.vacaciones_api.repository;
 
-public interface BookingRepository {
+import com.vacaciones.vacaciones_api.model.Booking;
+import com.vacaciones.vacaciones_api.model.Trip;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface BookingRepository extends JpaRepository<Booking, Long> {
+    List<Booking> findByTrip(Trip trip);
 }
