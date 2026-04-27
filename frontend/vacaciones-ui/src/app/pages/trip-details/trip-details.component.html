@@ -36,7 +36,7 @@
 
 <h3> Add Booking </h3>
 
-<form (ngSubmit)="addBooking()">
+<form (ngSubmit)="isEditingBooking ? updateBooking() : addBooking()">
 
   <input name="type" [(ngModel)]="newBooking.type" placeholder="Booking Type">
   <input name="provider" [(ngModel)]="newBooking.provider" placeholder="Provider">
@@ -45,7 +45,7 @@
   <input type="number" name="cost" [(ngModel)]="newBooking.cost" placeholder="Cost">
   <textarea name="bookingNotes" [(ngModel)]="newBooking.notes" placeholder="Notes"></textarea>
 
-  <button type="submit"> Add Booking </button>
+  <button type="submit"> {{ isEditingBooking ? 'Update Booking' : 'Add Booking' }} </button>
 
 
 </form>
@@ -53,6 +53,8 @@
 <ul *ngIf="bookings.length > 0">
   <li *ngFor="let booking of bookings">
     {{ booking.type }} - {{ booking.provider }} ({{ booking.bookingDate }})
+
+    <button type="button" (click)="editBooking(booking)"> Edit </button>
   </li>
 </ul>
 

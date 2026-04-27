@@ -84,4 +84,8 @@ export class TripService {
     return this.http.post<Booking>(`${this.tripsURL}/${tripId}/bookings`, booking);
   }
 
+  updateBooking(id: number, booking: Booking): Observable<Booking> {
+    return this.http.put<Booking>(`${this.apiUrl}/bookings/${id}`, booking);
+  }
+
 }
