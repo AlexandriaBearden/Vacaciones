@@ -38,4 +38,19 @@ public class BookingController {
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
+
+    @PutMapping("/bookings/{id}")
+    public ResponseEntity<Booking> updateBooking(@PathVariable Long id, @RequestBody Booking booking) {
+        return bookingRepository.findById(id)
+                .map(existing -> {
+                    existing.setType(booking.getType());
+                    existing.setProvider(booking.getProvider());
+                    existing.setBookingDate(booking.getBookingDate());
+                    existing.setConfirmationNumber(booking.getConfirmationNumber());
+                    existing.setCost(booking.getCost());
+                    existing.setNotes(booking.getNotes());
+                    return ResponseEntity.ok(bookingRepository.save(existing));
+                })
+                .orElse(ResponseEntity.notFound().build());
+    }
 }

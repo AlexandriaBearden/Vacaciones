@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common'
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { TripService, Activity, Booking } from "../../services/trip.service";
-import {error} from "@angular/compiler-cli/src/transformers/util";
 
 @Component({
   selector: 'app-trip-details',
@@ -21,6 +20,8 @@ export class TripDetailsComponent implements OnInit {
   message = '';
   isEditingActivity = false;
   editingActivityId?: number;
+  isEditingBooking = false;
+  editingBookingId?: number;
 
   newActivity: Activity = {
     name: '',
@@ -41,7 +42,8 @@ export class TripDetailsComponent implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private tripService: TripService
-  ) {}
+  ) {
+  }
 
   ngOnInit(): void {
     this.tripId = Number(this.route.snapshot.paramMap.get('id'));
@@ -118,8 +120,8 @@ export class TripDetailsComponent implements OnInit {
         this.resetActivityForm();
         this.message = 'Activity updated successfully!';
       }, error: (err) => {
-          console.error('Error updating activity:', err);
-          this.message = 'Activity could not be updated.';
+        console.error('Error updating activity:', err);
+        this.message = 'Activity could not be updated.';
       }
     });
   }
@@ -158,10 +160,10 @@ export class TripDetailsComponent implements OnInit {
       next: (data) => {
         this.activities = data;
       }, error: (err) => {
-          console.error('Error loading activities', err);
-          this.message = 'Could not load activities';
+        console.error('Error loading activities', err);
+        this.message = 'Could not load activities';
       }
-      });
+    });
   }
 
   loadBookings(): void {
@@ -204,10 +206,67 @@ export class TripDetailsComponent implements OnInit {
       }, error: (err) => {
         console.error('Error creating booking:', err);
         this.message = 'Booking could not be saved.'
-    }
+      }
     });
   }
 
+  editBooking(booking: Booking): void {
+    this.newBooking = {
+      type: booking.type,
+      provider: booking.provider,
+      bookingDate: booking.bookingDate,
+      confirmationNumber: booking.confirmationNumber,
+      cost: booking.cost,
+      notes: booking.notes ?? ''
+    };
 
+    this.isEditingBooking = true;
+    this.editingBookingId = booking.id;
+    this.message = '';
+  }
+
+  updateBooking(): void {
+
+    this.message = '';
+
+    if (!this.editingBookingId) return;
+
+    if (
+      !this.newBooking.type.trim() ||
+      !this.newBooking.provider.trim() ||
+      !this.newBooking.bookingDate
+    ) {
+      this.message = 'Please complete all required fields.'
+      return;
+    }
+
+    this.tripService.updateBooking(this.editingBookingId, this.newBooking).subscribe({
+      next: (updatedBooking) => {
+        this.bookings = this.bookings.map(booking =>
+          booking.id === this.editingBookingId ? updatedBooking : booking
+        );
+
+        this.resetBookingForm();
+        this.message = 'Booking updated successfully!';
+      }, error: (err) => {
+        console.error('Error updating booking:', err);
+        this.message = 'Could not update booking';
+      }
+    });
+  }
+
+  resetBookingForm(): void {
+    this.newBooking = {
+      type: 'Hotel',
+      provider: '',
+      bookingDate: '',
+      confirmationNumber: '',
+      cost: undefined,
+      notes: ''
+    };
+
+    this.isEditingBooking = false;
+    this.editingBookingId = undefined;
+  }
 
 }
