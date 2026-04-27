@@ -2,7 +2,7 @@ import {Component, OnInit} from '@angular/core';
 import { CommonModule } from '@angular/common'
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { TripService, Activity } from "../../services/trip.service";
+import { TripService, Activity, Booking } from "../../services/trip.service";
 
 @Component({
   selector: 'app-trip-details',
@@ -16,6 +16,7 @@ export class TripDetailsComponent implements OnInit {
 
   tripId!: number;
   activities: Activity[] = [];
+  bookings: Booking[] = [];
   message = '';
   isEditingActivity = false;
   editingActivityId?: number;
@@ -35,6 +36,7 @@ export class TripDetailsComponent implements OnInit {
   ngOnInit(): void {
     this.tripId = Number(this.route.snapshot.paramMap.get('id'));
     this.loadActivities();
+    this.loadBookings();
   }
 
   addActivity(): void {
@@ -151,4 +153,16 @@ export class TripDetailsComponent implements OnInit {
       }
       });
   }
+
+  loadBookings(): void {
+    this.tripService.getBookingsByTrip(this.tripId).subscribe({
+      next: (data) => {
+        this.bookings = data;
+      }, error: (err) => {
+        console.error('Error loading bookings:', err);
+        this.message = 'Could not load bookings';
+      }
+    })
+  }
+
 }
