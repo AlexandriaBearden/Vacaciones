@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common'
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { TripService, Activity, Booking } from "../../services/trip.service";
+import {error} from "@angular/compiler-cli/src/transformers/util";
 
 @Component({
   selector: 'app-trip-details',
@@ -25,6 +26,15 @@ export class TripDetailsComponent implements OnInit {
     name: '',
     activityDate: '',
     location: '',
+    notes: ''
+  };
+
+  newBooking: Booking = {
+    type: 'Hotel',
+    provider: '',
+    bookingDate: '',
+    confirmationNumber: '',
+    cost: undefined,
     notes: ''
   };
 
@@ -164,5 +174,40 @@ export class TripDetailsComponent implements OnInit {
       }
     })
   }
+
+  addBooking(): void {
+    this.message = '';
+
+    if (
+      !this.newBooking.type.trim() ||
+      !this.newBooking.provider.trim() ||
+      !this.newBooking.bookingDate
+    ) {
+      this.message = 'Please complete all required fields.';
+      return;
+    }
+
+    this.tripService.createBooking(this.tripId, this.newBooking).subscribe({
+      next: (createdBooking) => {
+        this.bookings = [...this.bookings, createdBooking];
+
+        this.newBooking = {
+          type: 'Hotel',
+          provider: '',
+          bookingDate: '',
+          confirmationNumber: '',
+          cost: undefined,
+          notes: ''
+        };
+
+        this.message = 'Booking saved successfully!';
+      }, error: (err) => {
+        console.error('Error creating booking:', err);
+        this.message = 'Booking could not be saved.'
+    }
+    });
+  }
+
+
 
 }
