@@ -31,3 +31,15 @@
 <p *ngIf="activities.length === 0">
   No activities yet.
 </p>
+
+<h2> Trip Bookings </h2>
+
+<ul *ngIf="bookings.length > 0">
+  <li *ngFor="let booking of bookings">
+    {{ booking.type }} - {{ booking.provider }} ({{ booking.bookingDate }})
+  </li>
+</ul>
+
+<p *ngIf="bookings.length === 0">
+  No bookings yet.
+</p>
