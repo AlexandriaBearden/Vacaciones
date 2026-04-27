@@ -34,6 +34,22 @@
 
 <h2> Trip Bookings </h2>
 
+<h3> Add Booking </h3>
+
+<form (ngSubmit)="addBooking()">
+
+  <input name="type" [(ngModel)]="newBooking.type" placeholder="Booking Type">
+  <input name="provider" [(ngModel)]="newBooking.provider" placeholder="Provider">
+  <input type="date" name="bookingDate" [(ngModel)]="newBooking.bookingDate">
+  <input name="confirmationNumber" [(ngModel)]="newBooking.confirmationNumber" placeholder="Confirmation Number">
+  <input type="number" name="cost" [(ngModel)]="newBooking.cost" placeholder="Cost">
+  <textarea name="bookingNotes" [(ngModel)]="newBooking.notes" placeholder="Notes"></textarea>
+
+  <button type="submit"> Add Booking </button>
+
+
+</form>
+
 <ul *ngIf="bookings.length > 0">
   <li *ngFor="let booking of bookings">
     {{ booking.type }} - {{ booking.provider }} ({{ booking.bookingDate }})
