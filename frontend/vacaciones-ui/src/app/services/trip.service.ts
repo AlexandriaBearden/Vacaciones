@@ -88,4 +88,8 @@ export class TripService {
     return this.http.put<Booking>(`${this.apiUrl}/bookings/${id}`, booking);
   }
 
+  deleteBooking(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/bookings/${id}`);
+  }
+
 }

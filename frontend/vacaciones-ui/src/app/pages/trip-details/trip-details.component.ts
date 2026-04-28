@@ -255,6 +255,23 @@ export class TripDetailsComponent implements OnInit {
     });
   }
 
+  deleteBooking(id?: number): void {
+    if (!id) return;
+
+    const confirmed = window.confirm('Are you sure you want to delete this booking?');
+    if (!confirmed) return;
+
+    this.tripService.deleteBooking(id).subscribe({
+      next: () => {
+        this.bookings = this.bookings.filter(booking => booking.id !== id);
+        this.message = 'Booking deleted successfully!';
+      }, error: (err) => {
+        console.error('Error deleting booking:', err);
+        this.message = 'Could not delete booking';
+    }
+    });
+  }
+
   resetBookingForm(): void {
     this.newBooking = {
       type: 'Hotel',
