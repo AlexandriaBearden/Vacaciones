@@ -27,6 +27,8 @@ export class TripsComponent {
   isEditing = false;
   editingTripId?: number;
   searchTerm = '';
+  reportGeneratedAt = new Date();
+  showReport = false;
 
 
   constructor(private tripsService: TripService) {
@@ -171,5 +173,14 @@ export class TripsComponent {
     trip.title.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
         trip.destination.toLowerCase().includes(this.searchTerm.toLowerCase())
     );
+  }
+
+  generateReport(): void {
+    this.reportGeneratedAt = new Date();
+    this.showReport = true;
+  }
+
+  hideReport(): void {
+    this.showReport = false;
   }
 }

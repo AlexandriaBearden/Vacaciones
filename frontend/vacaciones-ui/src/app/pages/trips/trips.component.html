@@ -45,6 +45,9 @@
         <button type="button" (click)="resetForm()"> Cancel </button>
       </div>
     </form>
+
+      <button type="button" (click)="generateReport()"> Generate Report </button>
+
   </section>
 
   <section *ngIf="trips.length === 0" class="empty-state">
@@ -84,4 +87,33 @@
       </article>
     </div>
   </section>
+
+    <section *ngIf="showReport && trips.length > 0">
+        <h3> Trip Summary </h3>
+        <button type="button" (click)="hideReport()"> Hide Report </button>
+
+        <p> Generated: {{ reportGeneratedAt | date: 'medium'}}</p>
+        <table>
+            <thead>
+                <tr>
+                    <th> Title </th>
+                    <th> Destination </th>
+                    <th> Start Date </th>
+                    <th> End Date </th>
+                    <th> Notes </th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr *ngFor="let trip of trips">
+                    <td> {{ trip.title }} </td>
+                    <td> {{ trip.destination }} </td>
+                    <td> {{ trip.startDate }} </td>
+                    <td> {{ trip.endDate }} </td>
+                    <td> {{ trip.notes || '-' }} </td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
 </div>
