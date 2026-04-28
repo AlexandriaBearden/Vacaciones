@@ -29,6 +29,16 @@ export interface Booking {
   notes?: string;
 }
 
+export interface AuthUser {
+  id: number;
+  username: string;
+}
+
+export interface LoginRequest {
+  username: string;
+  password: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -90,6 +100,14 @@ export class TripService {
 
   deleteBooking(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/bookings/${id}`);
+  }
+
+  register(user: LoginRequest): Observable<AuthUser> {
+    return this.http.post<AuthUser>(`${this.apiUrl}/auth/register`, user);
+  }
+
+  login(user: LoginRequest): Observable<AuthUser> {
+    return this.http.post<AuthUser>(`${this.apiUrl}/auth/login`, user);
   }
 
 }
