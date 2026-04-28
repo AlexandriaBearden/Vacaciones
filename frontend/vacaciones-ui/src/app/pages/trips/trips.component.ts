@@ -26,6 +26,8 @@ export class TripsComponent {
   message = '';
   isEditing = false;
   editingTripId?: number;
+  searchTerm = '';
+
 
   constructor(private tripsService: TripService) {
   }
@@ -162,5 +164,12 @@ export class TripsComponent {
 
     this.isEditing = false;
     this.editingTripId = undefined;
+  }
+
+  get filteredTrips(): Trip[] {
+    return this.trips.filter(trip =>
+    trip.title.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+        trip.destination.toLowerCase().includes(this.searchTerm.toLowerCase())
+    );
   }
 }

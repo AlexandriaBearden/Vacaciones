@@ -51,11 +51,24 @@
     <p> No trips yet! Add your first trip. </p>
   </section>
 
-  <section *ngIf="trips.length > 0">
+    <section class="form-panel">
+        <div class="form-group">
+            <label for="search"> Search Trips </label>
+            <input
+                    id="search"
+                    name="search"
+                    type="text"
+                    [(ngModel)]="searchTerm"
+                    placeholder="Search by title or destination">
+        </div>
+    </section>
+
+
+  <section *ngIf="filteredTrips.length > 0">
     <h3> Saved Trips </h3>
 
     <div class="trip-list">
-      <article class="trip-card" *ngFor="let trip of trips">
+      <article class="trip-card" *ngFor="let trip of filteredTrips">
 
         <h4> {{ trip.title }}</h4>
         <p><strong> Destination: </strong> {{ trip.destination }}</p>
