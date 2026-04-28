@@ -55,6 +55,7 @@
     {{ booking.type }} - {{ booking.provider }} ({{ booking.bookingDate }})
 
     <button type="button" (click)="editBooking(booking)"> Edit </button>
+    <button type="button" (click)="deleteBooking(booking.id)"> Delete </button>
   </li>
 </ul>
 
