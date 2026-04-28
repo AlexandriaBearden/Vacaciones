@@ -53,4 +53,13 @@ public class BookingController {
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
+
+    @DeleteMapping("/bookings/{id}")
+    public ResponseEntity<?> deleteBooking(@PathVariable Long id) {
+        if (!bookingRepository.existsById(id)) {
+            return ResponseEntity.notFound().build();
+        }
+        bookingRepository.deleteById(id);
+        return ResponseEntity.noContent().build();
+    }
 }
