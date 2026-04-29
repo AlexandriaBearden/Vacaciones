@@ -6,13 +6,32 @@
 
   <section class="toolbar">
     <h2> My Trips </h2>
+
+    <div class="button-row">
+        <button type="button" (click)="startCreate()">
+            {{ showForm ? 'Hide Form' : 'Add New Trip'}}
+        </button>
+        <button type="button" (click)="generateReport()"> Generate Report </button>
+        <button (click)="logout()"> Logout </button>
+
+    </div>
   </section>
 
-    <button (click)="logout()"> Logout </button>
+    <section class="form-panel">
+        <div class="form-group">
+            <label for="search"> Search Trips </label>
+            <input
+                    id="search"
+                    name="search"
+                    type="text"
+                    [(ngModel)]="searchTerm"
+                    placeholder="Search by title or destination">
+        </div>
+    </section>
 
   <p class="message" *ngIf="message"> {{ message }}</p>
 
-  <section class="form-panel">
+  <section class="form-panel" *ngIf="showForm || isEditing">
     <h3> {{ isEditing ? 'Edit Trip' : 'Add New Trip' }} </h3>
 
     <form (ngSubmit)="isEditing ? updateTrip() : addTrip()">
@@ -47,33 +66,36 @@
         <button type="button" (click)="resetForm()"> Cancel </button>
       </div>
     </form>
-
-      <button type="button" (click)="generateReport()"> Generate Report </button>
-
   </section>
 
   <section *ngIf="trips.length === 0" class="empty-state">
     <p> No trips yet! Add your first trip. </p>
   </section>
 
-    <section class="form-panel">
-        <div class="form-group">
-            <label for="search"> Search Trips </label>
-            <input
-                    id="search"
-                    name="search"
-                    type="text"
-                    [(ngModel)]="searchTerm"
-                    placeholder="Search by title or destination">
+    <section *ngIf="filteredActiveTrips.length > 0">
+        <h3> Upcoming Trips </h3>
+        <div class="trip-list">
+            <article class="trip-card" *ngFor="let trip of filteredActiveTrips">
+
+                <h4> {{ trip.title }}</h4>
+                <p><strong> Destination: </strong> {{ trip.destination }}</p>
+                <p><strong> Dates: </strong> {{ trip.startDate }} - {{trip.endDate }}</p>
+                <p *ngIf="trip.notes"><strong> Notes: </strong> {{ trip.notes }}</p>
+
+                <div class="button-row">
+                    <a [routerLink]="['/trips', trip.id]">View Details</a>
+                    <button type="button" (click)="editTrip(trip)"> Edit </button>
+                    <button type="button" (click)="deleteTrip(trip.id)"> Delete </button>
+                </div>
+            </article>
         </div>
     </section>
 
-
-  <section *ngIf="filteredTrips.length > 0">
-    <h3> Saved Trips </h3>
+  <section *ngIf="filteredPastTrips.length > 0">
+    <h3> Past Trips </h3>
 
     <div class="trip-list">
-      <article class="trip-card" *ngFor="let trip of filteredTrips">
+      <article class="trip-card" *ngFor="let trip of filteredPastTrips">
 
         <h4> {{ trip.title }}</h4>
         <p><strong> Destination: </strong> {{ trip.destination }}</p>
@@ -85,17 +107,18 @@
           <button type="button" (click)="editTrip(trip)"> Edit </button>
           <button type="button" (click)="deleteTrip(trip.id)"> Delete </button>
         </div>
-
       </article>
     </div>
   </section>
 
     <section *ngIf="showReport && trips.length > 0">
-        <h3> Trip Summary </h3>
+        <h3> Trip Summary Report </h3>
+        <div class="button-row">
         <button type="button" (click)="hideReport()"> Hide Report </button>
-
-        <p> Generated: {{ reportGeneratedAt | date: 'medium'}}</p>
-        <table>
+        </div>
+        <p class="report-timestamp"> Generated: {{ reportGeneratedAt | date: 'medium'}}</p>
+        <div class="report-table-wrap">
+        <table class="report-table">
             <thead>
                 <tr>
                     <th> Title </th>
@@ -116,6 +139,8 @@
                 </tr>
             </tbody>
         </table>
+        </div>
     </section>
+
 
 </div>

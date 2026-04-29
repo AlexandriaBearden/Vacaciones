@@ -26,6 +26,7 @@ export class TripsComponent {
   message = '';
   isEditing = false;
   editingTripId?: number;
+  showForm = false;
   searchTerm = '';
   reportGeneratedAt = new Date();
   showReport = false;
@@ -45,6 +46,43 @@ export class TripsComponent {
 
     this.currentUser = JSON.parse(storedUser);
     this.loadTrips();
+  }
+
+  get activeTrips(): Trip[] {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    return this.trips.filter(trip => {
+      if(!trip.endDate) return false;
+
+      const end = new Date(`${trip.endDate}T00:00:00`);
+      return end >= today;
+    });
+  }
+
+  get pastTrips(): Trip[] {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    return this.trips.filter(trip => {
+      if(!trip.endDate) return false;
+      const end = new Date(`${trip.endDate}T00:00:00`);
+      return end < today;
+    });
+  }
+
+  get filteredActiveTrips(): Trip[] {
+    return this.activeTrips.filter(trip =>
+        trip.title.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+        trip.destination.toLowerCase().includes(this.searchTerm.toLowerCase())
+    );
+  }
+
+  get filteredPastTrips(): Trip[] {
+    return this.pastTrips.filter(trip =>
+    trip.title.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+    trip.destination.toLowerCase().includes(this.searchTerm.toLowerCase())
+    );
   }
 
   addTrip(): void {
@@ -97,6 +135,7 @@ export class TripsComponent {
 
     this.isEditing = true;
     this.editingTripId = trip.id;
+    this.showForm = true;
     this.message = '';
   }
 
@@ -163,6 +202,8 @@ export class TripsComponent {
     });
   }
 
+
+
   resetForm(): void {
     this.newTrip = {
       title: '',
@@ -174,13 +215,18 @@ export class TripsComponent {
 
     this.isEditing = false;
     this.editingTripId = undefined;
+    this.showForm = false;
   }
 
-  get filteredTrips(): Trip[] {
-    return this.trips.filter(trip =>
-    trip.title.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-        trip.destination.toLowerCase().includes(this.searchTerm.toLowerCase())
-    );
+  startCreate(): void {
+    if (this.showForm && !this.isEditing) {
+      this.showForm = false;
+      return;
+    }
+
+    this.resetForm();
+    this.showForm = true;
+    this.message = '';
   }
 
   generateReport(): void {
