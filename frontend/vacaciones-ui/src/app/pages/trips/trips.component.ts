@@ -38,12 +38,13 @@ export class TripsComponent {
   ngOnInit(): void {
     const storedUser = localStorage.getItem('user');
 
-    if(storedUser) {
-      this.currentUser = JSON.parse(storedUser);
-      this.loadTrips();
-    } else {
-      console.error('No user logged in.')
+    if(!storedUser) {
+      this.router.navigate(['/']);
+      return;
     }
+
+    this.currentUser = JSON.parse(storedUser);
+    this.loadTrips();
   }
 
   addTrip(): void {
@@ -190,4 +191,10 @@ export class TripsComponent {
   hideReport(): void {
     this.showReport = false;
   }
+
+  logout() {
+    localStorage.removeItem('user');
+    this.router.navigate(['/']);
+  }
+
 }

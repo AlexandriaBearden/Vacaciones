@@ -1,8 +1,8 @@
 import {Component, OnInit} from '@angular/core';
 import { CommonModule } from '@angular/common'
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
-import { TripService, Activity, Booking } from "../../services/trip.service";
+import {ActivatedRoute, Router} from '@angular/router';
+import { TripService, Trip, Activity, Booking } from "../../services/trip.service";
 
 @Component({
   selector: 'app-trip-details',
@@ -14,6 +14,7 @@ import { TripService, Activity, Booking } from "../../services/trip.service";
 
 export class TripDetailsComponent implements OnInit {
 
+  trip?: Trip;
   tripId!: number;
   activities: Activity[] = [];
   bookings: Booking[] = [];
@@ -41,14 +42,29 @@ export class TripDetailsComponent implements OnInit {
 
   constructor(
     private route: ActivatedRoute,
+    private router: Router,
     private tripService: TripService
   ) {
   }
 
   ngOnInit(): void {
-    this.tripId = Number(this.route.snapshot.paramMap.get('id'));
-    this.loadActivities();
-    this.loadBookings();
+    this.route.paramMap.subscribe(params => {
+      this.tripId = Number(params.get('id'));
+      this.loadTrip();
+      this.loadActivities();
+      this.loadBookings();
+    });
+  }
+
+  loadTrip(): void {
+    this.tripService.getTripById(this.tripId).subscribe({
+      next: (data) => {
+        this.trip = data;
+      }, error: (err) => {
+        console.error('Error loading trip:', err)
+        this.message = 'Could not load trip.'
+      }
+    });
   }
 
   addActivity(): void {
