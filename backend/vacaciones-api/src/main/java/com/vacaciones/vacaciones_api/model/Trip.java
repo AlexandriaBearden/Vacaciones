@@ -1,4 +1,5 @@
 package com.vacaciones.vacaciones_api.model;
+import com.vacaciones.vacaciones_api.model.User;
 
 import jakarta.persistence.*;
 import java.time.LocalDate;
@@ -15,6 +16,10 @@ public class Trip {
 
     private LocalDate startDate;
     private LocalDate endDate;
+
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    private User user;
 
     @Column(length = 2000)
     private String notes;
@@ -65,5 +70,13 @@ public class Trip {
 
     public void setNotes(String notes){
         this.notes = notes;
+    }
+
+    public User getUser(){
+        return user;
+    }
+
+    public void setUser(User user){
+        this.user = user;
     }
 }

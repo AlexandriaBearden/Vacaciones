@@ -2,6 +2,16 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 
+export interface AuthUser {
+  id: number;
+  username: string;
+}
+
+export interface LoginRequest {
+  username: string;
+  password: string;
+}
+
 export interface Trip {
   id?: number;
   title: string;
@@ -29,16 +39,6 @@ export interface Booking {
   notes?: string;
 }
 
-export interface AuthUser {
-  id: number;
-  username: string;
-}
-
-export interface LoginRequest {
-  username: string;
-  password: string;
-}
-
 @Injectable({
   providedIn: 'root'
 })
@@ -48,18 +48,18 @@ export class TripService {
   private apiUrl = 'http://localhost:8080/api';
   private tripsURL = `${this.apiUrl}/trips`;
 
-  constructor(private http: HttpClient  ) { }
+  constructor(private http: HttpClient) { }
 
-  getAll(): Observable<Trip[]> {
-    return this.http.get<Trip[]>(`${this.tripsURL}`);
+  getAll(userId: number): Observable<Trip[]> {
+    return this.http.get<Trip[]>(`${this.tripsURL}/user/${userId}`);
   }
 
   getTripById(id: number): Observable<Trip> {
     return this.http.get<Trip>(`${this.tripsURL}/${id}`)
   }
 
-  createTrip(trip: Trip): Observable<Trip> {
-    return this.http.post<Trip>(this.tripsURL, trip);
+  createTrip(userId: number, trip: Trip): Observable<Trip> {
+    return this.http.post<Trip>(`${this.tripsURL}/user/${userId}`, trip);
   }
 
   updateTrip(id:number, trip:Trip){
