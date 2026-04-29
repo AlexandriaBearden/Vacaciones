@@ -67,6 +67,20 @@ export class TripDetailsComponent implements OnInit {
     });
   }
 
+  private isDateWithinTrip(dateValue: string): boolean {
+    if (!this.trip || !dateValue) return false;
+
+    const selected = new Date(dateValue);
+    const start = new Date(this.trip.startDate);
+    const end = new Date(this.trip.endDate);
+
+    selected.setHours(0, 0, 0, 0);
+    start.setHours(0, 0, 0, 0);
+    end.setHours(0, 0, 0, 0);
+
+    return selected >= start && selected <= end;
+  }
+
   addActivity(): void {
 
     this.message = '';
@@ -77,6 +91,11 @@ export class TripDetailsComponent implements OnInit {
       !this.newActivity.activityDate
     ) {
       this.message = 'Please complete all required fields.';
+      return;
+    }
+
+    if (!this.isDateWithinTrip(this.newActivity.activityDate)) {
+      this.message = 'Activity date must fall within dates of trip.';
       return;
     }
 
@@ -124,6 +143,11 @@ export class TripDetailsComponent implements OnInit {
       !this.newActivity.activityDate
     ) {
       this.message = 'Please complete all fields.'
+      return;
+    }
+
+    if (!this.isDateWithinTrip(this.newActivity.activityDate)) {
+      this.message = 'Activity date must fall within dates of trip.';
       return;
     }
 
@@ -205,6 +229,11 @@ export class TripDetailsComponent implements OnInit {
       return;
     }
 
+    if (!this.isDateWithinTrip(this.newBooking.bookingDate)) {
+      this.message = 'Booking date must fall within dates of trip.';
+      return;
+    }
+
     this.tripService.createBooking(this.tripId, this.newBooking).subscribe({
       next: (createdBooking) => {
         this.bookings = [...this.bookings, createdBooking];
@@ -253,6 +282,11 @@ export class TripDetailsComponent implements OnInit {
       !this.newBooking.bookingDate
     ) {
       this.message = 'Please complete all required fields.'
+      return;
+    }
+
+    if (!this.isDateWithinTrip(this.newBooking.bookingDate)) {
+      this.message = 'Booking date must fall within dates of trip.';
       return;
     }
 
