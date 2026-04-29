@@ -29,18 +29,31 @@ export class TripsComponent {
   searchTerm = '';
   reportGeneratedAt = new Date();
   showReport = false;
+  currentUser: any = null;
 
 
-  constructor(private tripsService: TripService) {
+  constructor(private tripsService: TripService, private router: Router) {
   }
 
   ngOnInit(): void {
-    this.loadTrips();
+    const storedUser = localStorage.getItem('user');
+
+    if(storedUser) {
+      this.currentUser = JSON.parse(storedUser);
+      this.loadTrips();
+    } else {
+      console.error('No user logged in.')
+    }
   }
 
   addTrip(): void {
 
     this.message = '';
+
+    if (!this.currentUser) {
+      this.message = 'Log in to create a trip.'
+      return;
+    }
 
     if (
       !this.newTrip.title.trim() ||
@@ -58,17 +71,11 @@ export class TripsComponent {
     }
 
 
-    this.tripsService.createTrip(this.newTrip).subscribe({
+    this.tripsService.createTrip(this.currentUser.id, this.newTrip).subscribe({
       next: (createdTrip) => {
         this.trips = [...this.trips, createdTrip];
 
-        this.newTrip = {
-          title: '',
-          destination: '',
-          startDate: '',
-          endDate: '',
-          notes: ''
-        };
+        this.resetForm();
 
         this.message = 'Trip saved successfully!';
       }, error: (err) => {
@@ -145,7 +152,7 @@ export class TripsComponent {
   }
 
   loadTrips(): void {
-    this.tripsService.getAll().subscribe({
+    this.tripsService.getAll(this.currentUser.id).subscribe({
       next: (data) => {
         this.trips = data;
       }, error: (err) => {
