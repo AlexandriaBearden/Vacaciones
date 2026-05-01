@@ -336,4 +336,8 @@ export class TripDetailsComponent implements OnInit {
     this.editingBookingId = undefined;
   }
 
+  goBack(): void {
+    this.router.navigate(['/trips']);
+  }
+
 }

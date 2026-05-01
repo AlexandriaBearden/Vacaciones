@@ -18,6 +18,9 @@ export interface Trip {
   destination: string;
   startDate: string;
   endDate: string;
+  status: string;
+  estimatedBudget?: number;
+  actualCost?: number;
   notes?: string;
 }
 
