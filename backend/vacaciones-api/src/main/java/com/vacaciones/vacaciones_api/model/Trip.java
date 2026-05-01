@@ -17,6 +17,11 @@ public class Trip {
     private LocalDate startDate;
     private LocalDate endDate;
 
+    private String status;
+
+    private Double estimatedBudget;
+    private Double actualCost;
+
     @ManyToOne
     @JoinColumn(name = "user_id")
     private User user;
@@ -62,6 +67,30 @@ public class Trip {
 
     public void setEndDate(LocalDate endDate){
         this.endDate = endDate;
+    }
+
+    public String getStatus(){
+        return status;
+    }
+
+    public void setStatus(String status){
+        this.status = status;
+    }
+
+    public Double getEstimatedBudget(){
+        return estimatedBudget;
+    }
+
+    public void setEstimatedBudget(Double estimatedBudget){
+        this.estimatedBudget = estimatedBudget;
+    }
+
+    public Double getActualCost(){
+        return actualCost;
+    }
+
+    public void setActualCost(Double actualCost){
+        this.actualCost = actualCost;
     }
 
     public String getNotes(){

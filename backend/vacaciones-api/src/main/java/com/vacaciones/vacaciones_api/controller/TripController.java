@@ -23,7 +23,7 @@ public class TripController {
     }
 
     @GetMapping("/user/{userId}")
-    public ResponseEntity<List<Trip>> getTripsByUser(@PathVariable long userId) {
+    public ResponseEntity<List<Trip>> getTripsByUser(@PathVariable Long userId) {
         return userRepository.findById(userId)
                 .map(user -> ResponseEntity.ok(repository.findByUser(user)))
                 .orElse(ResponseEntity.notFound().build());
@@ -54,6 +54,9 @@ public class TripController {
                     existing.setDestination(trip.getDestination());
                     existing.setStartDate(trip.getStartDate());
                     existing.setEndDate(trip.getEndDate());
+                    existing.setStatus(trip.getStatus());
+                    existing.setEstimatedBudget(trip.getEstimatedBudget());
+                    existing.setActualCost(trip.getActualCost());
                     existing.setNotes(trip.getNotes());
                     return ResponseEntity.ok(repository.save(existing));
                 })

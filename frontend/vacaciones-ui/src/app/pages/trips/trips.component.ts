@@ -20,6 +20,9 @@ export class TripsComponent {
     destination: '',
     startDate: '',
     endDate: '',
+    status: 'Planning',
+    estimatedBudget: undefined,
+    actualCost: undefined,
     notes: ''
   };
 
@@ -31,6 +34,7 @@ export class TripsComponent {
   reportGeneratedAt = new Date();
   showReport = false;
   currentUser: any = null;
+  statusOptions: string[] = ['Planning', 'Booked', 'In Progress', 'Completed', 'Canceled']
 
 
   constructor(private tripsService: TripService, private router: Router) {
@@ -98,7 +102,8 @@ export class TripsComponent {
       !this.newTrip.title.trim() ||
       !this.newTrip.destination.trim() ||
       !this.newTrip.startDate ||
-      !this.newTrip.endDate
+      !this.newTrip.endDate ||
+      !this.newTrip.status
     ) {
       this.message = 'Please complete all required fields.';
       return;
@@ -130,6 +135,9 @@ export class TripsComponent {
       destination: trip.destination,
       startDate: trip.startDate,
       endDate: trip.endDate,
+      status: trip.status || 'Planning',
+      estimatedBudget: trip.estimatedBudget,
+      actualCost: trip.actualCost,
       notes: trip.notes ?? ''
     };
 
@@ -148,7 +156,8 @@ export class TripsComponent {
       !this.newTrip.title.trim() ||
       !this.newTrip.destination.trim() ||
       !this.newTrip.startDate ||
-      !this.newTrip.endDate
+      !this.newTrip.endDate ||
+      !this.newTrip.status
     ) {
       this.message = 'Please complete all required fields.';
       return;
@@ -210,6 +219,9 @@ export class TripsComponent {
       destination: '',
       startDate: '',
       endDate: '',
+      status: 'Planning',
+      estimatedBudget: undefined,
+      actualCost: undefined,
       notes: ''
     };
 
