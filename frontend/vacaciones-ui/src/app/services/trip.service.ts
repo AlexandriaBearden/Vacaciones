@@ -65,7 +65,7 @@ export class TripService {
     return this.http.post<Trip>(`${this.tripsURL}/user/${userId}`, trip);
   }
 
-  updateTrip(id:number, trip:Trip){
+  updateTrip(id:number, trip:Trip): Observable<Trip>{
     return this.http.put<Trip>(`${this.tripsURL}/${id}`, trip);
   }
 

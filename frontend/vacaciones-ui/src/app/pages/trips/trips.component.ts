@@ -43,13 +43,11 @@ export class TripsComponent {
   ngOnInit(): void {
     const storedUser = localStorage.getItem('user');
 
-    if(!storedUser) {
-      this.router.navigate(['/']);
-      return;
-    }
-
+    if(storedUser) {
     this.currentUser = JSON.parse(storedUser);
     this.loadTrips();
+  } else {
+    console.error('No user logged in.')}
   }
 
   get activeTrips(): Trip[] {
@@ -118,9 +116,8 @@ export class TripsComponent {
     this.tripsService.createTrip(this.currentUser.id, this.newTrip).subscribe({
       next: (createdTrip) => {
         this.trips = [...this.trips, createdTrip];
-
         this.resetForm();
-
+        this.refreshReportTimestamp();
         this.message = 'Trip saved successfully!';
       }, error: (err) => {
         console.error('Error creating trip:', err);
@@ -173,7 +170,6 @@ export class TripsComponent {
         this.trips = this.trips.map(trip =>
           trip.id === this.editingTripId ? updatedTrip : trip
         );
-
         this.resetForm();
         this.message = 'Trip updated successfully!';
       }, error: (err) => {
@@ -192,6 +188,7 @@ export class TripsComponent {
     this.tripsService.deleteTrip(id).subscribe({
       next: () => {
         this.trips = this.trips.filter(trip => trip.id !== id);
+        this.refreshReportTimestamp();
         this.message = 'Trip deleted successfully!';
       }, error: (err) => {
         console.error('Error deleting trip:', err);
@@ -204,6 +201,7 @@ export class TripsComponent {
     this.tripsService.getAll(this.currentUser.id).subscribe({
       next: (data) => {
         this.trips = data;
+        this.refreshReportTimestamp();
       }, error: (err) => {
         console.error('Error loading trips:', err);
         this.message = 'Could not load trips';
@@ -239,6 +237,10 @@ export class TripsComponent {
     this.resetForm();
     this.showForm = true;
     this.message = '';
+  }
+
+  refreshReportTimestamp(): void {
+    this.reportGeneratedAt = new Date();
   }
 
   generateReport(): void {
