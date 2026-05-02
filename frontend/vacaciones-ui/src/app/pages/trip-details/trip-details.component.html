@@ -1,65 +1,151 @@
+<div class="page-shell" *ngIf="trip">
+  <button type="button" (click)="goBack()"> Back to Trips </button>
 
-<h2> Trip Activities </h2>
+  <header class="detail-header">
+    <h1> {{ trip.title }}</h1>
 
-<p *ngIf="message"> {{ message }} </p>
+    <p><strong> Destination: </strong> {{ trip.destination }} </p>
+    <p><strong> Dates: </strong> {{ trip.startDate }} - {{ trip.endDate }} </p>
+    <p *ngIf="trip.notes"><strong> Notes: </strong> {{ trip.notes }} </p>
+  </header>
 
-<h3> Add Activity </h3>
+  <p class="message" *ngIf="message"> {{ message }} </p>
 
-<form (ngSubmit)="isEditingActivity ? updateActivity() : addActivity()">
+  <section class="detail-grid">
+    <div class="detail-card">
 
-  <input name="name" [(ngModel)]="newActivity.name" placeholder="Activity Name">
-  <input name="location" [(ngModel)]="newActivity.location" placeholder="Location">
-  <input type="date" name="activityDate" [(ngModel)]="newActivity.activityDate">
-  <textarea name="notes" [(ngModel)]="newActivity.notes" placeholder="Notes"></textarea>
+      <h2> {{ isEditingActivity ? 'Edit Activity' : 'Activities' }}</h2>
 
-  <button type="submit">
-    {{ isEditingActivity ? 'Update Activity' : 'Add Activity' }}
-  </button>
+      <form #activityForm="ngForm" (ngSubmit)="isEditingActivity ? updateActivity() : addActivity()">
 
-</form>
+        <div class="form-group">
+          <label for="activityName"> Name </label>
+          <input id="activityName" name="activityName" [(ngModel)]="newActivity.name" required>
+        </div>
 
-<ul *ngIf="activities.length > 0">
-  <li *ngFor="let activity of activities">
-    {{ activity.name }} - {{ activity.location }} ({{ activity.activityDate }})
+        <div class="form-group">
+          <label for="activityDate"> Name </label>
+          <input id="activityDate" type="date" name="activityDate" [(ngModel)]="newActivity.activityDate" required>
+        </div>
 
-    <button type="button" (click)="editActivity(activity)"> Edit </button>
-    <button type="button" (click)="deleteActivity(activity.id)"> Delete </button>
+        <div class="form-group">
+          <label for="activityLocation"> Location </label>
+          <input id="activityLocation" name="activityLocation" [(ngModel)]="newActivity.location" required>
+        </div>
 
+        <div class="form-group">
+          <label for="activityNotes"> Notes </label>
+          <textarea id="activityNotes" name="activityNotes" [(ngModel)]="newActivity.notes"></textarea>
+        </div>
 
-  </li>
-</ul>
+        <div class="button-row">
+          <button type="submit" [disabled]="activityForm.invalid || isActivityDateOutsideTrip">
+            {{ isEditingActivity ? 'Update Activity' : 'Add Activity' }}
+          </button>
+          <button type="button" *ngIf="isEditingActivity" (click)="resetActivityForm()"> Cancel </button>
+        </div>
+      </form>
 
-<p *ngIf="activities.length === 0">
-  No activities yet.
-</p>
+      <div *ngIf="activities.length === 0" class="empty-state">
+        <p> No activities yet! </p>
+      </div>
 
-<h2> Trip Bookings </h2>
+      <div class="list-block" *ngIf="activities.length > 0">
+        <article class="item-card" *ngFor="let activity of activities">
+          <h3> {{ activity.name }}</h3>
+          <p><strong> Location: </strong> {{ activity.location }} </p>
+          <p><strong> Date: </strong> {{ activity.activityDate }} </p>
+          <p *ngIf="activity.notes"><strong> Notes: </strong> {{ activity.notes }} </p>
 
-<h3> Add Booking </h3>
+          <div class="button-row">
+            <button type="button" (click)="editActivity(activity)"> Edit </button>
+            <button type="button" (click)="deleteActivity(activity.id)"> Delete </button>
+          </div>
+        </article>
+      </div>
+    </div>
 
-<form (ngSubmit)="isEditingBooking ? updateBooking() : addBooking()">
+    <div class="detail-card">
+      <h2> {{ isEditingBooking ? 'Edit Booking' : 'Bookings' }}</h2>
 
-  <input name="type" [(ngModel)]="newBooking.type" placeholder="Booking Type">
-  <input name="provider" [(ngModel)]="newBooking.provider" placeholder="Provider">
-  <input type="date" name="bookingDate" [(ngModel)]="newBooking.bookingDate">
-  <input name="confirmationNumber" [(ngModel)]="newBooking.confirmationNumber" placeholder="Confirmation Number">
-  <input type="number" name="cost" [(ngModel)]="newBooking.cost" placeholder="Cost">
-  <textarea name="bookingNotes" [(ngModel)]="newBooking.notes" placeholder="Notes"></textarea>
+      <form #bookingForm='ngForm' (ngSubmit)="isEditingBooking ? updateBooking() : addBooking()">
 
-  <button type="submit"> {{ isEditingBooking ? 'Update Booking' : 'Add Booking' }} </button>
+        <div class="form-group">
+          <label for="bookingType"> Type </label>
+          <select name="bookingType" id="bookingType" [(ngModel)]="newBooking.type" required>
+            <option *ngFor="let type of bookingTypeOptions" [value]="type">
+              {{ type }}
+            </option>
+          </select>
+        </div>
 
+        <div class="form-group">
+          <label for="bookingProvider"> Provider </label>
+          <input id="bookingProvider" name="bookingProvider" [(ngModel)]="newBooking.provider" required>
+        </div>
 
-</form>
+        <div class="form-group">
+          <label for="bookingDate"> Date </label>
+          <input id="bookingDate" type="date" name="bookingDate" [(ngModel)]="newBooking.bookingDate" required>
+        </div>
 
-<ul *ngIf="bookings.length > 0">
-  <li *ngFor="let booking of bookings">
-    {{ booking.type }} - {{ booking.provider }} ({{ booking.bookingDate }})
+        <div class="form-group">
+          <label for="confirmationNumber"> Confirmation Number </label>
+          <input id="confirmationNumber" name="confirmationNumber" [(ngModel)]="newBooking.confirmationNumber">
+        </div>
 
-    <button type="button" (click)="editBooking(booking)"> Edit </button>
-    <button type="button" (click)="deleteBooking(booking.id)"> Delete </button>
-  </li>
-</ul>
+        <div class="form-group">
+          <label for="cost"> Cost </label>
+          <input
+            id="cost"
+            type="text"
+            name="cost"
+            [(ngModel)]="newBooking.cost"
+            min="0"
+            step="0.01">
+        </div>
 
-<p *ngIf="bookings.length === 0">
-  No bookings yet.
-</p>
+        <div class="form-group">
+          <label for="bookingNotes"> Notes </label>
+          <textarea id="bookingNotes" name="bookingNotes" [(ngModel)]="newBooking.notes"></textarea>
+        </div>
+
+        <div class="button-row">
+          <button type="submit" [disabled]="bookingForm.invalid || isBookingDateOutsideTrip">
+            {{ isEditingBooking ? 'Update Booking' : 'Add Booking' }}
+          </button>
+          <button type="button" *ngIf="isEditingBooking" (click)="resetBookingForm()"> Cancel </button>
+        </div>
+      </form>
+
+      <div *ngIf="bookings.length === 0" class="empty-state">
+        <p> No bookings yet! </p>
+      </div>
+
+      <div class="list-block" *ngIf="bookings.length > 0">
+        <article class="item-card" *ngFor="let booking of bookings">
+          <h3> {{ booking.type }}</h3>
+          <p><strong> Provider: </strong> {{ booking.provider }}</p>
+          <p *ngIf="booking.cost != null"><strong> Cost: </strong> {{ booking.cost }}</p>
+          <p><strong> Booking Date: </strong> {{ booking.bookingDate }}</p>
+          <p *ngIf="booking.confirmationNumber"><strong> Confirmation Number: </strong> {{ booking.confirmationNumber }}</p>
+          <p *ngIf="booking.notes"><strong> Notes: </strong> {{ booking.notes }}</p>
+
+          <div class="summary-box">
+            <p><strong> Total Booking Cost: </strong> ${{ getTotalBookingCost() }}</p>
+
+            <p *ngIf="trip?.estimatedBudget">
+              <strong> Remaining Budget: </strong>
+              ${{ (trip.estimatedBudget ?? 0) - getTotalBookingCost() }}
+            </p>
+          </div>
+
+          <div class="button-row">
+            <button type="button" (click)="editBooking(booking)"> Edit </button>
+            <button type="button" (click)="deleteBooking(booking.id)"> Delete </button>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+</div>

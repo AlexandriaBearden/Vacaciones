@@ -1,13 +1,13 @@
 import {Component, OnInit} from '@angular/core';
 import { CommonModule } from '@angular/common'
 import { FormsModule } from '@angular/forms';
-import {ActivatedRoute, Router} from '@angular/router';
+import {ActivatedRoute, Router, RouterModule} from '@angular/router';
 import { TripService, Trip, Activity, Booking } from "../../services/trip.service";
 
 @Component({
   selector: 'app-trip-details',
   standalone: true,
-  imports: [ CommonModule, FormsModule],
+  imports: [ CommonModule, FormsModule, RouterModule],
   templateUrl: './trip-details.component.html',
   styleUrls: ['./trip-details.component.css']
 })
@@ -18,6 +18,16 @@ export class TripDetailsComponent implements OnInit {
   tripId!: number;
   activities: Activity[] = [];
   bookings: Booking[] = [];
+
+  bookingTypeOptions: string[] = [
+    'Hotel',
+    'Flight',
+    'Train',
+    'Rental Car',
+    'Excursion',
+    'Restaurant'
+  ];
+
   message = '';
   isEditingActivity = false;
   editingActivityId?: number;
@@ -338,6 +348,20 @@ export class TripDetailsComponent implements OnInit {
 
   goBack(): void {
     this.router.navigate(['/trips']);
+  }
+
+  get isActivityDateOutsideTrip(): boolean {
+    if(!this.newActivity.activityDate) return false;
+    return !this.isDateWithinTrip(this.newActivity.activityDate);
+  }
+
+  get isBookingDateOutsideTrip(): boolean {
+    if(!this.newBooking.bookingDate) return false;
+    return !this.isDateWithinTrip(this.newBooking.bookingDate);
+  }
+
+  getTotalBookingCost(): number {
+    return this.bookings.reduce((total, b) => total + (b.cost || 0), 0);
   }
 
 }
