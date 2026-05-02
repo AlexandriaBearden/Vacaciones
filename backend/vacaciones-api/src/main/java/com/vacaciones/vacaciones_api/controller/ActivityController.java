@@ -1,6 +1,7 @@
 package com.vacaciones.vacaciones_api.controller;
 
 import com.vacaciones.vacaciones_api.model.Activity;
+import com.vacaciones.vacaciones_api.model.TripItem;
 import com.vacaciones.vacaciones_api.repository.ActivityRepository;
 import com.vacaciones.vacaciones_api.repository.TripRepository;
 import org.springframework.http.ResponseEntity;
@@ -48,7 +49,9 @@ public class ActivityController {
         return tripRepository.findById(tripId)
                 .map(trip -> {
                     activity.setTrip(trip);
-                    return ResponseEntity.ok(activityRepository.save(activity));
+                    Activity saved = activityRepository.save(activity);
+                    logTripItem(saved);
+                    return ResponseEntity.ok(saved);
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
@@ -61,5 +64,9 @@ public class ActivityController {
 
         activityRepository.deleteById(id);
         return ResponseEntity.noContent().build();
+    }
+
+    private void logTripItem(TripItem item) {
+        System.out.println("Trip item ID: " + item.getId());
     }
 }
