@@ -1,8 +1,10 @@
 package com.vacaciones.vacaciones_api.model;
-import com.vacaciones.vacaciones_api.model.User;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 public class Trip {
@@ -24,7 +26,14 @@ public class Trip {
 
     @ManyToOne
     @JoinColumn(name = "user_id")
+    @JsonIgnore
     private User user;
+
+    @OneToMany(mappedBy = "trip", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Activity> activities = new ArrayList<>();
+
+    @OneToMany(mappedBy = "trip", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Booking> bookings = new ArrayList<>();
 
     @Column(length = 2000)
     private String notes;
@@ -108,4 +117,46 @@ public class Trip {
     public void setUser(User user){
         this.user = user;
     }
+
+    public List<Activity> getActivities() {
+        return activities;
+    }
+
+    public void setActivities(List<Activity> activities) {
+        this.activities = activities;
+    }
+
+    public List<Booking> getBookings() {
+        return bookings;
+    }
+
+    public void setBookings(List<Booking> bookings) {
+        this.bookings = bookings;
+    }
+
+    public void addActivity(Activity activity) {
+        activities.add(activity);
+        activity.setTrip(this);
+    }
+
+    public void removeActivity(Activity activity) {
+        activities.remove(activity);
+        activity.setTrip(null);
+    }
+
+    public void addBooking(Booking booking) {
+        bookings.add(booking);
+        booking.setTrip(this);
+    }
+
+    public void removeBooking(Booking booking) {
+        bookings.remove(booking);
+        booking.setTrip(null);
+    }
+
 }
+
+
+
+
+

@@ -16,7 +16,7 @@ export class LoginComponent {
     password: ''
   };
 
-  message = '';
+  message: string = '';
 
   login(): void {
 
