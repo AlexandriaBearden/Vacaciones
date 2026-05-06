@@ -16,7 +16,7 @@
 
       <h2> {{ isEditingActivity ? 'Edit Activity' : 'Activities' }}</h2>
 
-      <form #activityForm="ngForm" (ngSubmit)="isEditingActivity ? updateActivity() : addActivity()">
+      <form #activityFormRef="ngForm" (ngSubmit)="isEditingActivity ? updateActivity() : addActivity()">
 
         <div class="form-group">
           <label for="activityName"> Name </label>
@@ -39,7 +39,7 @@
         </div>
 
         <div class="button-row">
-          <button type="submit" [disabled]="activityForm.invalid || isActivityDateOutsideTrip">
+          <button type="submit" [disabled]="activityFormRef.invalid || isActivityDateOutsideTrip">
             {{ isEditingActivity ? 'Update Activity' : 'Add Activity' }}
           </button>
           <button type="button" *ngIf="isEditingActivity" (click)="resetActivityForm()"> Cancel </button>
@@ -68,7 +68,7 @@
     <div class="detail-card">
       <h2> {{ isEditingBooking ? 'Edit Booking' : 'Bookings' }}</h2>
 
-      <form #bookingForm='ngForm' (ngSubmit)="isEditingBooking ? updateBooking() : addBooking()">
+      <form #bookingFormRef='ngForm' (ngSubmit)="isEditingBooking ? updateBooking() : addBooking()">
 
         <div class="form-group">
           <label for="bookingType"> Type </label>
@@ -111,7 +111,7 @@
         </div>
 
         <div class="button-row">
-          <button type="submit" [disabled]="bookingForm.invalid || isBookingDateOutsideTrip">
+          <button type="submit" [disabled]="bookingFormRef.invalid || isBookingDateOutsideTrip">
             {{ isEditingBooking ? 'Update Booking' : 'Add Booking' }}
           </button>
           <button type="button" *ngIf="isEditingBooking" (click)="resetBookingForm()"> Cancel </button>
