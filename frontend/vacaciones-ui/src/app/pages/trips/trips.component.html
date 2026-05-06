@@ -31,7 +31,7 @@
 
   <p class="message" *ngIf="message"> {{ message }}</p>
 
-  <section class="form-panel" *ngIf="showForm || isEditing">
+  <section #tripForm class="form-panel" *ngIf="showForm || isEditing">
     <h3> {{ isEditing ? 'Edit Trip' : 'Add New Trip' }} </h3>
 
     <form (ngSubmit)="isEditing ? updateTrip() : addTrip()">
@@ -148,7 +148,7 @@
     </div>
   </section>
 
-    <section *ngIf="showReport && trips.length > 0">
+    <section #reportSection *ngIf="showReport && trips.length > 0">
         <h3> Trip Summary Report </h3>
         <div class="button-row">
         <button type="button" (click)="hideReport()"> Hide Report </button>

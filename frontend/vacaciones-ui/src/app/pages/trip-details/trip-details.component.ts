@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common'
 import { FormsModule } from '@angular/forms';
 import {ActivatedRoute, Router, RouterModule} from '@angular/router';
 import { TripService, Trip, Activity, Booking } from "../../services/trip.service";
+import { ViewChild, ElementRef } from "@angular/core";
 
 @Component({
   selector: 'app-trip-details',
@@ -34,6 +35,9 @@ export class TripDetailsComponent implements OnInit {
   isEditingBooking = false;
   editingBookingId?: number;
 
+  @ViewChild('activityFormRef') activityFormElement?: ElementRef;
+  @ViewChild('bookingFormRef') bookingFormElement?: ElementRef;
+
   newActivity: Activity = {
     name: '',
     activityDate: '',
@@ -55,6 +59,24 @@ export class TripDetailsComponent implements OnInit {
     private router: Router,
     private tripService: TripService
   ) {
+  }
+
+  scrollToActivityForm(): void {
+    setTimeout(() => {
+      this.activityFormElement?.nativeElement.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+    });
+  }
+
+  scrollToBookingForm(): void {
+    setTimeout(() => {
+      this.bookingFormElement?.nativeElement.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+    });
   }
 
   ngOnInit(): void {
@@ -120,6 +142,8 @@ export class TripDetailsComponent implements OnInit {
           notes: ''
         };
 
+        this.scrollToActivityForm();
+
         this.message = 'Activity saved successfully!';
       }, error: (err) => {
         console.error('Error creating activity:', err);
@@ -138,6 +162,7 @@ export class TripDetailsComponent implements OnInit {
 
     this.isEditingActivity = true;
     this.editingActivityId = activity.id;
+    this.scrollToActivityForm();
     this.message = '';
   }
 
@@ -257,6 +282,8 @@ export class TripDetailsComponent implements OnInit {
           notes: ''
         };
 
+        this.scrollToBookingForm();
+
         this.message = 'Booking saved successfully!';
       }, error: (err) => {
         console.error('Error creating booking:', err);
@@ -277,6 +304,7 @@ export class TripDetailsComponent implements OnInit {
 
     this.isEditingBooking = true;
     this.editingBookingId = booking.id;
+    this.scrollToBookingForm();
     this.message = '';
   }
 

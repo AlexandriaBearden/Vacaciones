@@ -3,6 +3,7 @@ import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import {Router, RouterModule} from "@angular/router";
 import { TripService, Trip } from "../../services/trip.service";
+import { ViewChild, ElementRef } from "@angular/core";
 
 @Component({
   selector: 'app-trips',
@@ -14,6 +15,10 @@ import { TripService, Trip } from "../../services/trip.service";
 
 export class TripsComponent {
   trips: Trip[] = [];
+
+  @ViewChild('tripForm') tripFormElement?: ElementRef;
+  @ViewChild('reportSection') reportSectionElement?: ElementRef;
+
 
   newTrip: Trip = {
     title: '',
@@ -38,6 +43,24 @@ export class TripsComponent {
 
 
   constructor(private tripsService: TripService, private router: Router) {
+  }
+
+  scrollToTripForm(): void {
+    setTimeout(() => {
+      this.tripFormElement?.nativeElement.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    });
+  }
+
+  scrollToReport(): void {
+    setTimeout(() => {
+      this.reportSectionElement?.nativeElement.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+    });
   }
 
   ngOnInit(): void {
@@ -141,6 +164,7 @@ export class TripsComponent {
     this.isEditing = true;
     this.editingTripId = trip.id;
     this.showForm = true;
+    this.scrollToTripForm();
     this.message = '';
   }
 
@@ -236,6 +260,7 @@ export class TripsComponent {
 
     this.resetForm();
     this.showForm = true;
+    this.scrollToTripForm();
     this.message = '';
   }
 
@@ -246,6 +271,7 @@ export class TripsComponent {
   generateReport(): void {
     this.reportGeneratedAt = new Date();
     this.showReport = true;
+    this.scrollToReport();
   }
 
   hideReport(): void {
