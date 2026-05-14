@@ -13,4 +13,4 @@ Thumbs.db
 **/target/
 
 # Secrets
-**/application.properties
+.env
