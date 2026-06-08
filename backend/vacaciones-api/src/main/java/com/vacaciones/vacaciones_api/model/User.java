@@ -16,6 +16,14 @@ public class User {
     @Column(nullable = false)
     private String password;
 
+    private String firstName;
+    private String homeCity;
+    private String homeState;
+    private String preferredCurrency;
+    private String preferredTemperatureUnit;
+    private String travelStyle;
+
+
     public Long getId() {
         return id;
     }
@@ -38,5 +46,53 @@ public class User {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    public String getHomeCity() {
+        return homeCity;
+    }
+
+    public void setHomeCity(String homeCity) {
+        this.homeCity = homeCity;
+    }
+
+    public String getHomeState() {
+        return homeState;
+    }
+
+    public void setHomeState(String homeState) {
+        this.homeState = homeState;
+    }
+
+    public String getPreferredCurrency() {
+        return preferredCurrency;
+    }
+
+    public void setPreferredCurrency(String preferredCurrency) {
+        this.preferredCurrency = preferredCurrency;
+    }
+
+    public String getPreferredTemperatureUnit() {
+        return preferredTemperatureUnit;
+    }
+
+    public void setPreferredTemperatureUnit(String preferredTemperatureUnit) {
+        this.preferredTemperatureUnit = preferredTemperatureUnit;
+    }
+
+    public String getTravelStyle() {
+        return travelStyle;
+    }
+
+    public void setTravelStyle(String travelStyle) {
+        this.travelStyle = travelStyle;
     }
 }
