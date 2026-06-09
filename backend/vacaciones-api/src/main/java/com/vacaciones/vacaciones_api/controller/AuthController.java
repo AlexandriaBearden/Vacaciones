@@ -7,7 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 
-
+import java.util.HashMap;
 import java.util.Map;
 
 @RestController
@@ -37,10 +37,7 @@ public class AuthController {
         user.setPassword(BCrypt.hashpw(user.getPassword(), BCrypt.gensalt()));
         User saved = userRepository.save(user);
 
-        return ResponseEntity.ok(Map.of(
-                "id", saved.getId(),
-                "username", saved.getUsername()
-        ));
+        return ResponseEntity.ok(buildUserResponse(saved));
     }
 
     @PostMapping("/login")
@@ -48,10 +45,7 @@ public class AuthController {
         return userRepository.findByUsername(user.getUsername())
                 .map(existing -> {
                     if (BCrypt.checkpw(user.getPassword(), existing.getPassword())) {
-                        return ResponseEntity.ok(Map.of(
-                                "id", existing.getId(),
-                                "username", existing.getUsername()
-                        ));
+                        return ResponseEntity.ok(buildUserResponse(existing));
                     } else {
                         return ResponseEntity.status(401).body("Error: Incorrect username or password.");
                     }
@@ -59,5 +53,19 @@ public class AuthController {
                 .orElse(ResponseEntity.status(401).body("Error: Incorrect username or password."));
     }
 
+    private Map<String, Object> buildUserResponse(User user) {
+        Map<String, Object> response = new HashMap<>();
+
+        response.put("id", user.getId());
+        response.put("username", user.getUsername());
+        response.put("firstName", user.getFirstName());
+        response.put("homeCity", user.getHomeCity());
+        response.put("homeState", user.getHomeState());
+        response.put("preferredCurrency", user.getPreferredCurrency());
+        response.put("preferredTemperatureUnit", user.getPreferredTemperatureUnit());
+        response.put("travelStyle", user.getTravelStyle());
+
+        return response;
+    }
 
 }
