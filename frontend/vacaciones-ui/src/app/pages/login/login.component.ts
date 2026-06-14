@@ -35,21 +35,6 @@ export class LoginComponent {
     });
   }
 
-  register(): void {
-    if (!this.user.username || !this.user.password) {
-      this.message = 'Please enter username and password';
-      return;
-    }
-
-    this.tripService.register(this.user).subscribe({
-      next: (response) => {
-        localStorage.setItem('user', JSON.stringify(response));
-        this.router.navigate(['/trips']);
-      }, error: () => {
-        this.message = 'Username already exists.';
-      }
-    });
-  }
 
   onInputChange() {
     this.message = '';

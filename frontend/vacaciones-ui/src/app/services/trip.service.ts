@@ -5,11 +5,26 @@ import { HttpClient } from '@angular/common/http';
 export interface AuthUser {
   id: number;
   username: string;
+  firstName?: string;
+  homeCity?: string;
+  homeState?: string;
+  preferredCurrency?: string;
+  preferredTemperatureUnit?: string;
+  travelStyle?: string;
 }
 
 export interface LoginRequest {
   username: string;
   password: string;
+}
+
+export interface RegisterRequest extends LoginRequest {
+  firstName: string;
+  homeCity: string;
+  homeState: string;
+  preferredCurrency: string;
+  preferredTemperatureUnit: string;
+  travelStyle: string;
 }
 
 export interface Trip {
@@ -105,7 +120,7 @@ export class TripService {
     return this.http.delete<void>(`${this.apiUrl}/bookings/${id}`);
   }
 
-  register(user: LoginRequest): Observable<AuthUser> {
+  register(user: RegisterRequest): Observable<AuthUser> {
     return this.http.post<AuthUser>(`${this.apiUrl}/auth/register`, user);
   }
 
