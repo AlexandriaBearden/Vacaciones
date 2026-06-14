@@ -1,21 +1,21 @@
 <div class="page-shell">
   <header class="page-header">
     <h1> Welcome back, {{ displayName }}! </h1>
-    <p> Plan, organize, and review your travel information in one place. </p>
-
-    <div class="profile-summary" *ngIf="currentUser" >
-      <span><strong> Home: </strong> {{ homeLocation }} </span>
-
-      <span *ngIf="currentUser.travelStyle" >
-        <strong> Travel Style: </strong> {{ currentUser.travelStyle }}
-      </span>
-
-      <span *ngIf="currentUser.preferredTemperatureUnit" >
-        <strong> Temperature: </strong> {{ currentUser.preferredTemperatureUnit }}
-      </span>
-
-    </div>
   </header>
+
+  <section class="profile-card" *ngIf="currentUser" >
+    <h3> Personal Details </h3>
+    <p><strong> {{ homeLocation }}</strong></p>
+    <p *ngIf="currentUser.travelStyle"> {{ currentUser.travelStyle }} </p>
+    <p *ngIf="currentUser.preferredTemperatureUnit">
+      <strong> Temperature: </strong>
+      °{{ currentUser.preferredTemperatureUnit }} </p>
+
+    <p *ngIf="currentUser.preferredCurrency">
+      <strong> Currency: </strong>
+      {{ currentUser.preferredCurrency }}
+    </p>
+  </section>
 
   <section class="toolbar">
     <h2> My Trips </h2>
