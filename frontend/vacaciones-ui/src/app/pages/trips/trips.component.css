@@ -22,6 +22,19 @@
   color: #1c1f24;
 }
 
+.profile-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.profile-summary span {
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+}
+
 .page-header p {
   margin: 0;
   font-size: 1rem;

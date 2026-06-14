@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import {Router, RouterModule} from "@angular/router";
-import { TripService, Trip } from "../../services/trip.service";
+import {TripService, Trip, AuthUser} from "../../services/trip.service";
 import { ViewChild, ElementRef } from "@angular/core";
 
 @Component({
@@ -38,7 +38,7 @@ export class TripsComponent {
   searchTerm = '';
   reportGeneratedAt = new Date();
   showReport = false;
-  currentUser: any = null;
+  currentUser: AuthUser | null = null;
   statusOptions: string[] = ['Planning', 'Booked', 'In Progress', 'Completed', 'Canceled']
 
 
@@ -108,6 +108,23 @@ export class TripsComponent {
     trip.title.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
     trip.destination.toLowerCase().includes(this.searchTerm.toLowerCase())
     );
+  }
+
+  get displayName(): string {
+    return this.currentUser?.firstName || this.currentUser?.username || 'traveler';
+  }
+
+  get homeLocation(): string {
+
+    const city = this.currentUser?.homeCity;
+    const state = this.currentUser?.homeState;
+
+    if (city && state) {
+      return `${city}, ${state}`;
+    }
+
+    return city || state || 'Not set';
+
   }
 
   addTrip(): void {
@@ -197,7 +214,7 @@ export class TripsComponent {
         this.resetForm();
         this.message = 'Trip updated successfully!';
       }, error: (err) => {
-        console.error('Error updatin trips:', err);
+        console.error('Error updating trips:', err);
         this.message = 'Trip could not be updated.';
       }
     });
@@ -222,7 +239,7 @@ export class TripsComponent {
   }
 
   loadTrips(): void {
-    this.tripsService.getAll(this.currentUser.id).subscribe({
+    this.tripsService.getAll(this.currentUser!.id).subscribe({
       next: (data) => {
         this.trips = data;
         this.refreshReportTimestamp();
