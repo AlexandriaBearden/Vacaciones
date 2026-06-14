@@ -58,6 +58,20 @@
   margin: 8px 0;
 }
 
+.profile-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.profile-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
 .toolbar {
   display: flex;
   justify-content: space-between;

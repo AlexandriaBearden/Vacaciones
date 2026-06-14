@@ -128,4 +128,8 @@ export class TripService {
     return this.http.post<AuthUser>(`${this.apiUrl}/auth/login`, user);
   }
 
+  updateUserProfile(userId: number, user: AuthUser): Observable<AuthUser> {
+    return this.http.put<AuthUser>(`${this.apiUrl}/auth/users/${userId}`, user);
+  }
+
 }
