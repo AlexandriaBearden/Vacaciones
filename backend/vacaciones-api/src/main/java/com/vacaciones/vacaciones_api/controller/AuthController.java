@@ -2,6 +2,7 @@ package com.vacaciones.vacaciones_api.controller;
 
 import com.vacaciones.vacaciones_api.model.User;
 import com.vacaciones.vacaciones_api.repository.UserRepository;
+import org.apache.coyote.Response;
 import org.mindrot.jbcrypt.BCrypt;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -51,6 +52,24 @@ public class AuthController {
                     }
                 })
                 .orElse(ResponseEntity.status(401).body("Error: Incorrect username or password."));
+    }
+
+    @PutMapping("/users/{id}")
+    public ResponseEntity<?> updateUserProfile(@PathVariable Long id, @RequestBody User updatedUser) {
+        return userRepository.findById(id)
+                .map(existing -> {
+                    existing.setFirstName(updatedUser.getFirstName());
+                    existing.setHomeCity(updatedUser.getHomeCity());
+                    existing.setHomeState(updatedUser.getHomeState());
+                    existing.setPreferredCurrency(updatedUser.getPreferredCurrency());
+                    existing.setPreferredTemperatureUnit(updatedUser.getPreferredTemperatureUnit());
+                    existing.setTravelStyle(updatedUser.getTravelStyle());
+
+                    User saved = userRepository.save(existing);
+
+                    return ResponseEntity.ok(buildUserResponse(saved));
+                })
+                .orElse(ResponseEntity.notFound().build());
     }
 
     private Map<String, Object> buildUserResponse(User user) {

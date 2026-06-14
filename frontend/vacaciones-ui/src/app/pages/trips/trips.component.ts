@@ -40,6 +40,8 @@ export class TripsComponent {
   showReport = false;
   currentUser: AuthUser | null = null;
   statusOptions: string[] = ['Planning', 'Booked', 'In Progress', 'Completed', 'Canceled']
+  isEditingProfile = false;
+  editableUser: AuthUser | null = null;
 
 
   constructor(private tripsService: TripService, private router: Router) {
@@ -125,6 +127,29 @@ export class TripsComponent {
 
     return city || state || 'Not set';
 
+  }
+
+  get currencyDisplay(): string {
+
+    switch (this.currentUser?.preferredCurrency) {
+      case 'USD':
+        return '$ USD';
+
+      case 'EUR':
+        return '€ EUR';
+
+      case 'GBP':
+        return '£ GBP';
+
+      case 'JPY':
+        return '¥ JPY';
+
+      case 'CAD':
+        return '$ CAD';
+
+      default:
+        return this.currentUser?.preferredCurrency || '';
+    }
   }
 
   addTrip(): void {
@@ -300,4 +325,35 @@ export class TripsComponent {
     this.router.navigate(['/']);
   }
 
+  startEditProfile(): void {
+    if (!this.currentUser) return;
+
+    this.editableUser = { ...this.currentUser };
+    this.isEditingProfile = true;
+    this.message = '';
+
+  }
+
+  cancelEditProfile(): void {
+    this.editableUser = null;
+    this.isEditingProfile = false;
+  }
+
+  saveProfile(): void {
+    if (!this.currentUser || !this.editableUser) return;
+
+    this.tripsService.updateUserProfile(this.currentUser.id, this.editableUser).subscribe({
+      next: (updatedUser) => {
+        this.currentUser = updatedUser;
+        localStorage.setItem('user', JSON.stringify(updatedUser));
+        this.editableUser = null;
+        this.isEditingProfile = false;
+        this.message = 'Personal details updated successfully!';
+      },
+      error: (err) => {
+        console.error('Error udpating details:', err);
+        this.message = 'Profile could not be udpated.';
+      }
+    });
+  }
 }
