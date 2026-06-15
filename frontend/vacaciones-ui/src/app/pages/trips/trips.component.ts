@@ -152,6 +152,22 @@ export class TripsComponent {
     }
   }
 
+  get upcomingTripCount(): number {
+    return this.activeTrips.length;
+  }
+
+  get nextTrip(): Trip | null {
+    if (this.activeTrips.length === 0){
+      return null;
+    }
+
+    return [...this.activeTrips]
+      .sort((a, b) =>
+        new Date(a.startDate).getTime() -
+        new Date(b.startDate).getTime()
+      )[0];
+  }
+
   addTrip(): void {
 
     this.message = '';
