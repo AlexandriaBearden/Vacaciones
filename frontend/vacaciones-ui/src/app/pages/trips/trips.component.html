@@ -67,6 +67,24 @@
 
   </section>
 
+  <section class="assistant-card">
+    <h3>What's Ahead</h3>
+    <div *ngIf="upcomingTripCount === 0">
+      <p> No upcoming trips yet! </p>
+      <p> Start planning your next adventure.</p>
+    </div>
+
+    <div *ngIf="newTrip">
+      <p> You currently have <strong> {{ upcomingTripCount }}</strong> upcoming trip{{ upcomingTripCount === 1 ? '' : 's'}}.</p>
+
+      <p> You're going to <strong>{{ nextTrip?.destination }}</strong> next. </p>
+
+      <p> Departure: <strong> {{ nextTrip?.startDate }}</strong></p>
+
+    </div>
+
+  </section>
+
   <section class="toolbar">
     <h2> My Trips </h2>
 

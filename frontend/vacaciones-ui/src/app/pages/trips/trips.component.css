@@ -72,6 +72,18 @@
   margin-top: 12px;
 }
 
+.assistant-card {
+  margin-bottom: 24px;
+  padding: 18px;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+.assistant-card h3 {
+  margin-top: 0;
+}
+
 .toolbar {
   display: flex;
   justify-content: space-between;
