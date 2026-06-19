@@ -1,22 +1,104 @@
 <div class="page-shell" *ngIf="trip">
-  <button type="button" (click)="goBack()"> Back to Trips </button>
+  <button class="back-button" type="button" (click)="goBack()"> Back to Trips </button>
 
   <header class="detail-header">
-    <h1> {{ trip.title }}</h1>
+    <div>
+      <h1> {{ trip.title }} </h1>
 
-    <p><strong> Destination: </strong> {{ trip.destination }} </p>
-    <p><strong> Dates: </strong> {{ trip.startDate }} - {{ trip.endDate }} </p>
-    <p *ngIf="trip.notes"><strong> Notes: </strong> {{ trip.notes }} </p>
+      <p class="trip-meta">
+        {{ trip.startDate }} - {{ trip.endDate }}
+        <span> • </span>
+        {{ trip.destination }}
+      </p>
+    </div>
   </header>
+
+  <section class="trip-hero">
+    <div class="hero-overlay">
+      <p class="countdown-number"> {{ daysUntilTrip }} </p>
+      <p class="countdown-label"> days to go! </p>
+
+      <p class="hero-message" *ngIf="daysUntilTrip > 30">
+        Plenty of time to finalize bookings and build your itinerary!
+      </p>
+
+      <p class="hero-message" *ngIf="daysUntilTrip <= 30 && daysUntilTrip > 7">
+        It's time to review your travel documents and confirmations!
+      </p>
+
+      <p class="hero-message" *ngIf="daysUntilTrip <= 7">
+        Your trip departure is approaching - double-check your reservations and packing plans!
+      </p>
+    </div>
+  </section>
+
+  <section class="detail-overview-grid">
+    <article class="overview-card">
+      <h3> Trip Overview </h3>
+      <p><strong> {{ activities.length }}</strong> activities </p>
+      <p><strong> {{ bookings.length }} </strong> bookings </p>
+    </article>
+
+    <article class="overview-card">
+      <h3> Budget Overview </h3>
+      <p><strong> ${{ getTotalBookingCost() }} </strong> booked so far</p>
+      <p *ngIf="trip.estimatedBudget">
+        ${{ (trip.estimatedBudget ?? 0) - getTotalBookingCost() }} remaining
+      </p>
+    </article>
+
+    <article class="overview-card">
+      <h3> Travel Insights </h3>
+
+      <p *ngIf="daysUntilTrip > 30">
+        Plenty of time to finalize bookings and build your itinerary!
+      </p>
+
+      <p *ngIf="daysUntilTrip <= 30 && daysUntilTrip > 7">
+        It's time to review your travel documents and confirmations!
+      </p>
+
+      <p *ngIf="daysUntilTrip <= 7">
+        Your trip departure is approaching - double-check your reservations and packing plans!
+      </p>
+    </article>
+
+    <article class="overview-card" *ngIf="trip.notes">
+      <h3> Trip Notes </h3>
+      <p> {{ trip.notes }} </p>
+    </article>
+  </section>
+
+  <section class="snapshot-card">
+    <h2> Destination Snapshot </h2>
+
+    <h4> {{ seasonInsight }}</h4>
+
+    <p> {{ destinationSnapshot }}</p>
+
+    <div class="snapshot-tip">
+      <strong> Packing Reminder </strong>
+      <p> {{ packingSuggestion }}</p>
+    </div>
+
+  </section>
 
   <p class="message" *ngIf="message"> {{ message }} </p>
 
   <section class="detail-grid">
     <div class="detail-card">
+      <div class="section-header">
+        <h2> {{ isEditingActivity ? 'Edit Activity' : 'Activities' }}</h2>
 
-      <h2> {{ isEditingActivity ? 'Edit Activity' : 'Activities' }}</h2>
+          <button
+            type="button"
+            *ngIf="!showActivityForm && !isEditingActivity"
+            (click)="startCreateActivity()">
+            Add Activity
+          </button>
+      </div>
 
-      <form #activityFormRef="ngForm" (ngSubmit)="isEditingActivity ? updateActivity() : addActivity()">
+      <form *ngIf="showActivityForm || isEditingActivity" #activityFormRef="ngForm" (ngSubmit)="isEditingActivity ? updateActivity() : addActivity()">
 
         <div class="form-group">
           <label for="activityName"> Name </label>
@@ -24,7 +106,7 @@
         </div>
 
         <div class="form-group">
-          <label for="activityDate"> Name </label>
+          <label for="activityDate"> Date </label>
           <input id="activityDate" type="date" name="activityDate" [(ngModel)]="newActivity.activityDate" required>
         </div>
 
@@ -42,7 +124,7 @@
           <button type="submit" [disabled]="activityFormRef.invalid || isActivityDateOutsideTrip">
             {{ isEditingActivity ? 'Update Activity' : 'Add Activity' }}
           </button>
-          <button type="button" *ngIf="isEditingActivity" (click)="resetActivityForm()"> Cancel </button>
+          <button type="button" (click)="resetActivityForm()"> Cancel </button>
         </div>
       </form>
 
@@ -53,9 +135,13 @@
       <div class="list-block" *ngIf="activities.length > 0">
         <article class="item-card" *ngFor="let activity of activities">
           <h3> {{ activity.name }}</h3>
-          <p><strong> Location: </strong> {{ activity.location }} </p>
-          <p><strong> Date: </strong> {{ activity.activityDate }} </p>
-          <p *ngIf="activity.notes"><strong> Notes: </strong> {{ activity.notes }} </p>
+
+          <p class="item-meta"> 📍 {{ activity.location }} </p>
+          <p class="item-meta"> {{ activity.activityDate }} </p>
+
+          <p class="item-notes" *ngIf="activity.notes">
+            {{ activity.notes }}
+          </p>
 
           <div class="button-row">
             <button type="button" (click)="editActivity(activity)"> Edit </button>
@@ -66,9 +152,16 @@
     </div>
 
     <div class="detail-card">
+      <div class="section-header">
       <h2> {{ isEditingBooking ? 'Edit Booking' : 'Bookings' }}</h2>
-
-      <form #bookingFormRef='ngForm' (ngSubmit)="isEditingBooking ? updateBooking() : addBooking()">
+        <button
+          type="button"
+          *ngIf="!showBookingForm && !isEditingBooking"
+          (click)="startCreateBooking()">
+          Add Booking
+        </button>
+      </div>
+      <form *ngIf="showBookingForm || isEditingBooking" #bookingFormRef='ngForm' (ngSubmit)="isEditingBooking ? updateBooking() : addBooking()">
 
         <div class="form-group">
           <label for="bookingType"> Type </label>
@@ -114,7 +207,7 @@
           <button type="submit" [disabled]="bookingFormRef.invalid || isBookingDateOutsideTrip">
             {{ isEditingBooking ? 'Update Booking' : 'Add Booking' }}
           </button>
-          <button type="button" *ngIf="isEditingBooking" (click)="resetBookingForm()"> Cancel </button>
+          <button type="button" (click)="resetBookingForm()"> Cancel </button>
         </div>
       </form>
 
@@ -125,11 +218,21 @@
       <div class="list-block" *ngIf="bookings.length > 0">
         <article class="item-card" *ngFor="let booking of bookings">
           <h3> {{ booking.type }}</h3>
-          <p><strong> Provider: </strong> {{ booking.provider }}</p>
-          <p *ngIf="booking.cost != null"><strong> Cost: </strong> {{ booking.cost }}</p>
-          <p><strong> Booking Date: </strong> {{ booking.bookingDate }}</p>
-          <p *ngIf="booking.confirmationNumber"><strong> Confirmation Number: </strong> {{ booking.confirmationNumber }}</p>
-          <p *ngIf="booking.notes"><strong> Notes: </strong> {{ booking.notes }}</p>
+
+          <p class="item-meta"> {{ booking.provider }} </p>
+          <p class="item-meta"> {{ booking.bookingDate }} </p>
+
+          <p class="item-meta" *ngIf="booking.cost != null">
+            Cost: ${{ booking.cost }}
+          </p>
+
+          <p class="item-meta" *ngIf="booking.confirmationNumber">
+            Confirmation: {{ booking.confirmationNumber }}
+          </p>
+
+          <p class="item-meta" *ngIf="booking.notes">
+            {{ booking.notes }}
+          </p>
 
           <div class="summary-box">
             <p><strong> Total Booking Cost: </strong> ${{ getTotalBookingCost() }}</p>

@@ -34,6 +34,8 @@ export class TripDetailsComponent implements OnInit {
   editingActivityId?: number;
   isEditingBooking = false;
   editingBookingId?: number;
+  showActivityForm = false;
+  showBookingForm = false;
 
   @ViewChild('activityFormRef') activityFormElement?: ElementRef;
   @ViewChild('bookingFormRef') bookingFormElement?: ElementRef;
@@ -60,6 +62,75 @@ export class TripDetailsComponent implements OnInit {
     private tripService: TripService
   ) {
   }
+
+  get seasonInsight(): string {
+    if (!this.trip?.startDate) {
+      return 'Travel information unavailable';
+    }
+
+    const month = new Date(`${this.trip.startDate}T00:00:00`).getMonth();
+
+    if (month >= 2 && month <= 4) {
+      return 'Spring travel season';
+    }
+
+    if (month >= 5 && month <= 7) {
+      return 'Summer travel season';
+    }
+
+    if (month >= 8 && month <= 10) {
+      return 'Fall travel season';
+    }
+
+    return 'Winter travel season';
+  }
+
+  get destinationSnapshot(): string {
+    const destination = this.trip?.destination?.toLowerCase() ?? '';
+
+    if (destination.includes('san diego')) {
+      return 'Warm coastal weather, beach season, and increased tourist activity are common this time of year.';
+    }
+
+    if (destination.includes('new york')) {
+      return 'Expect busy attractions, walkable neighborhoods, and seasonal weather changes.';
+    }
+
+    if (destination.includes('paris')) {
+      return 'Popular tourist season with long days, outdoor cafes, and higher visitor traffic.';
+    }
+
+    if (destination.includes('tokyo')) {
+      return 'Urban exploration, public transit access, and seasonal events may influence your plans.';
+    }
+
+    return 'Research local weather, seasonal conditions, and transportation options before departure.';
+  }
+
+  get packingSuggestion(): string {
+    if (!this.trip?.startDate) {
+      return 'Review local weather before leaving'
+    }
+
+    const month = new Date(`${this.trip.startDate}T00:00:00`).getMonth();
+
+
+    if (month >= 5 && month <= 7) {
+      return 'Pack light clothing, sunscreen, and comfortable walking shoes.';
+    }
+
+    if (month >= 8 && month <= 10) {
+      return 'Bring layers for changing temperatures.';
+    }
+
+    if (month >= 11 && month <= 1) {
+      return 'Pack warm clothing and check weather forecasts before departure.';
+    }
+
+    return 'Bring a light jacket and prepare for fluctuating weather conditions.';
+
+  }
+
 
   scrollToActivityForm(): void {
     setTimeout(() => {
@@ -113,6 +184,13 @@ export class TripDetailsComponent implements OnInit {
     return selected >= start && selected <= end;
   }
 
+  startCreateActivity(): void {
+    this.resetActivityForm();
+    this.showActivityForm = true;
+    this.message = '';
+    this.scrollToActivityForm();
+  }
+
   addActivity(): void {
 
     this.message = '';
@@ -164,6 +242,7 @@ export class TripDetailsComponent implements OnInit {
     this.editingActivityId = activity.id;
     this.scrollToActivityForm();
     this.message = '';
+    this.showActivityForm = true;
   }
 
   updateActivity(): void {
@@ -228,6 +307,7 @@ export class TripDetailsComponent implements OnInit {
 
     this.isEditingActivity = false;
     this.editingActivityId = undefined;
+    this.showActivityForm = false;
   }
 
   loadActivities(): void {
@@ -250,6 +330,13 @@ export class TripDetailsComponent implements OnInit {
         this.message = 'Could not load bookings';
       }
     })
+  }
+
+  startCreateBooking(): void {
+    this.resetBookingForm();
+    this.showBookingForm = true;
+    this.message = '';
+    this.scrollToBookingForm();
   }
 
   addBooking(): void {
@@ -306,6 +393,7 @@ export class TripDetailsComponent implements OnInit {
     this.editingBookingId = booking.id;
     this.scrollToBookingForm();
     this.message = '';
+    this.showBookingForm = true;
   }
 
   updateBooking(): void {
@@ -372,6 +460,7 @@ export class TripDetailsComponent implements OnInit {
 
     this.isEditingBooking = false;
     this.editingBookingId = undefined;
+    this.showBookingForm = false;
   }
 
   goBack(): void {
@@ -392,4 +481,17 @@ export class TripDetailsComponent implements OnInit {
     return this.bookings.reduce((total, b) => total + (b.cost || 0), 0);
   }
 
+  get daysUntilTrip(): number {
+    if (!this.trip?.startDate) return 0;
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const start = new Date(this.trip.startDate);
+    const differenceInMs = start.getTime() - today.getTime();
+
+    return Math.ceil(differenceInMs / (1000 * 60 * 60 * 24));
+  }
+
 }
+

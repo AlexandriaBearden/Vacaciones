@@ -9,49 +9,87 @@
   box-sizing: border-box;
 }
 
-.page-header {
-  margin-bottom: 16px;
+.traveler-hero {
+  margin-bottom: 32px;
+  border-radius: 18px;
+  background: #ffffff;
+  overflow: hidden;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
 }
 
-.page-header h1 {
-  margin: 0;
+.traveler-cover {
+  height: 220px;
+  position: relative;
+  background-image:
+    linear-gradient(rgba(0,0,0,0.12), rgba(0,0,0,0.12)),
+    url("https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80");
+  background-size: cover;
+  background-position: center;
+}
+
+.logout-button {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+}
+
+.traveler-profile {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  padding: 0 24px 24px;
+}
+
+.profile-avatar {
+  width: 132px;
+  height: 132px;
+  margin-top: -66px;
+  border-radius: 50%;
+  background: #e8eef3;
+  border: 4px solid #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Playfair Display', Georgia, "Times New Roman", serif;
+  font-size: 3rem;
+  color: #1c1f24;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+.traveler-intro {
+  margin: 0 0 6px;
   font-family: 'Playfair Display', Georgia, "Times New Roman", serif;
   font-weight: 300;
-  font-size: 3rem;
+  font-size: 2.6rem;
   line-height: 1.1;
   color: #1c1f24;
 }
 
-.page-header p {
+.traveler-intro p {
   margin: 0;
-  font-size: 1rem;
-  color: #5a5a5a;
-  max-width: 620px;
+  color: #5a6470;
 }
 
-.profile-summary {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 12px;
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-bottom: 40px;
+  align-items: stretch;
 }
 
-.profile-summary span {
-  padding: 8px 12px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.7);
+
+.profile-card, .assistant-card {
+  margin: 0;
+  padding: 18px;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+  min-height: 200px;
 }
 
 .profile-card {
-  margin: 16px 0;
-  padding: 18px;
-  border-radius: 16px;
   background: rgba(255, 255, 255, 0.85);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
-}
-
-.profile-card h3 {
-  margin-top: 0;
 }
 
 .profile-card p {
@@ -65,23 +103,34 @@
   gap: 12px;
 }
 
-.profile-details {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 12px;
-}
-
 .assistant-card {
-  margin-bottom: 24px;
-  padding: 18px;
-  border-radius: 16px;
-  background: #ffffff;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+  min-height: 260px;
 }
 
-.assistant-card h3 {
-  margin-top: 0;
+.ahead-label {
+  margin: 0 0 10px;
+  color: #5a6470;
+  font-size: 0.9rem;
+}
+
+.ahead-destination {
+  margin: 0;
+  font-family: 'Playfair Display', Georgia, "Times New Roman", serif;
+  font-size: 2rem;
+  line-height: 1.1;
+  color: #1c1f24;
+}
+
+.ahead-countdown {
+  margin: 14px;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.ahead-message, .ahead-subtext {
+  margin: 0;
+  color: #4f5a63;
+  line-height: 1.5;
 }
 
 .toolbar {
@@ -195,7 +244,7 @@ button, .button-row a {
 }
 
 section h3 {
-  margin: 30px 0 14px;
+  margin: 0 0 14px;
   font-family: 'Playfair Display', Georgia, "Times New Roman", serif;
   font-weight: 300;
   font-size: 1.9rem;
@@ -205,6 +254,45 @@ section h3 {
 .trip-list {
   display: grid;
   gap: 18px;
+}
+
+.trip-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.trip-destination {
+  font-size: 1rem;
+  color: #5a6470;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: #f3d8d3;
+  color: #1c1f24;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.trip-dates {
+  font-weight: 600;
+}
+
+.trip-costs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.trip-notes {
+  font-style: italic;
 }
 
 .trip-card {
@@ -274,6 +362,10 @@ section h3 {
 
   .page-header h1 {
     font-size: 2.4rem;
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 1fr;
   }
 
   .toolbar h2 {
