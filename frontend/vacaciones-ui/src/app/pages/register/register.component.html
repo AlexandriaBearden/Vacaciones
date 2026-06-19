@@ -1,0 +1,54 @@
+<h2> Create Account </h2>
+
+<form (ngSubmit)="register()">
+
+  <div>
+    <label> First Name </label>
+    <input
+      name="firstName"
+      [(ngModel)]="user.firstName"
+      (input)="onInputChange()"
+      required>
+  </div>
+
+  <div>
+    <label> Username </label>
+    <input
+      name="username"
+      [(ngModel)]="user.username"
+      (input)="onInputChange()"
+      required>
+  </div>
+
+  <div>
+    <label> Password </label>
+    <input
+      name="password"
+      type="password"
+      [(ngModel)]="user.password"
+      (input)="onInputChange()"
+      required>
+  </div>
+
+  <div>
+    <label> Home City </label>
+    <input
+      name="homeCity"
+      [(ngModel)]="user.homeCity"
+      (input)="onInputChange()">
+  </div>
+
+  <div>
+    <label> Home State </label>
+    <input
+      name="homeState"
+      [(ngModel)]="user.homeState"
+      (input)="onInputChange()">
+  </div>
+
+  <button type="submit" [disabled]="isLoading">
+    {{ isLoading ? 'Creating Account...' : 'Create Account'}}
+  </button>
+</form>
+
+<p> {{ message }}</p>

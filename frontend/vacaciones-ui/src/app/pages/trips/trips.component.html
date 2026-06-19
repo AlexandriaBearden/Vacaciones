@@ -1,8 +1,21 @@
 <div class="page-shell">
-  <header class="page-header">
-    <h1> Welcome back, {{ displayName }}! </h1>
-  </header>
+  <section class="traveler-hero">
+  <div class="traveler-cover">
+    <button class="logout-button" type="button" (click)="logout()"> Logout </button>
+  </div>
 
+  <div class="traveler-profile">
+    <div class="profile-avatar">
+      {{ displayName.charAt(0)}}
+    </div>
+
+    <div class="traveler-intro">
+      <h1> Welcome back, {{ displayName }}</h1>
+      <p> 📍 {{ homeLocation }}</p>
+    </div>
+  </div>
+  </section>
+ <section class="dashboard-grid">
   <section class="profile-card" *ngIf="currentUser" >
     <div class="profile-card-header">
      <h3> Personal Details </h3>
@@ -10,8 +23,8 @@
       <button
        type="button"
         *ngIf="!isEditingProfile"
-        (click)="startEditProfile()"
-       > Edit Profile</button>
+        (click)="startEditProfile()">📍
+        > Edit Profile</button>
     </div>
 
     <div *ngIf="!isEditingProfile" >
@@ -69,21 +82,25 @@
 
   <section class="assistant-card">
     <h3>What's Ahead</h3>
-    <div *ngIf="upcomingTripCount === 0">
-      <p> No upcoming trips yet! </p>
-      <p> Start planning your next adventure.</p>
+    <div *ngIf="snapshotTrips.length === 0">
+      <p class="ahead-message"> No trips planned within the next three months. </p>
+      <p class="ahead-subtext"> When one gets closer, Vacaciones will help you prepare. </p>
     </div>
 
-    <div *ngIf="newTrip">
-      <p> You currently have <strong> {{ upcomingTripCount }}</strong> upcoming trip{{ upcomingTripCount === 1 ? '' : 's'}}.</p>
+    <div *ngIf="nextSnapshotTrip">
+      <p class="ahead-label"> {{ snapshotTrips.length}} trip{{ snapshotTrips.length === 1 ? '' : 's' }}
+      coming up in the next three months.</p>
 
-      <p> You're going to <strong>{{ nextTrip?.destination }}</strong> next. </p>
+      <p class="ahead-destination"> {{ nextSnapshotTrip.destination }} </p>
 
-      <p> Departure: <strong> {{ nextTrip?.startDate }}</strong></p>
-
+      <p class="ahead-countdown"> {{ daysUntilNextSnapshotTrip }} day{{ daysUntilNextSnapshotTrip === 1 ? '' : 's'}} away.</p>
+      <p class="ahead-message">
+        {{ snapshotTrips.length === 1 ? 'This trip is' : 'These trips are' }}
+        coming up quickly - consider keeping up with weather conditions, travel requirements, and destination insights!
+      </p>
     </div>
-
   </section>
+ </section>
 
   <section class="toolbar">
     <h2> My Trips </h2>
@@ -93,7 +110,6 @@
             {{ showForm ? 'Hide Form' : 'Add New Trip'}}
         </button>
         <button type="button" (click)="generateReport()"> Generate Report </button>
-        <button (click)="logout()"> Logout </button>
 
     </div>
   </section>
@@ -188,20 +204,39 @@
         <h3> Upcoming Trips </h3>
         <div class="trip-list">
             <article class="trip-card" *ngFor="let trip of filteredActiveTrips">
-
-                <h4> {{ trip.title }}</h4>
-                <p><strong> Destination: </strong> {{ trip.destination }}</p>
-                <p><strong> Dates: </strong> {{ trip.startDate }} - {{trip.endDate }}</p>
-                <p><strong>Status: </strong> {{ trip.status }}</p>
-                <p *ngIf="trip.estimatedBudget != null"><strong>Estimated Budget: </strong> ${{ trip.estimatedBudget }}</p>
-                <p *ngIf="trip.actualCost != null"><strong>Actual Cost: </strong> ${{ trip.actualCost }}</p>
-                <p *ngIf="trip.notes"><strong> Notes: </strong> {{ trip.notes }}</p>
-
-                <div class="button-row">
-                    <a [routerLink]="['/trips', trip.id]">View Details</a>
-                    <button type="button" (click)="editTrip(trip)"> Edit </button>
-                    <button type="button" (click)="deleteTrip(trip.id)"> Delete </button>
+              <div class="trip-card-header">
+                <div>
+                  <h4> {{ trip.title }}</h4>
+                  <p class="trip-destination"> {{ trip.destination }} </p>
                 </div>
+
+                <span class="status-badge"> {{ trip.status }} </span>
+              </div>
+
+              <p class="trip-dates">
+                {{ trip.startDate }} - {{ trip.endDate }}
+              </p>
+
+              <p class="trip-costs" *ngIf="trip.estimatedBudget != null ||  trip.actualCost != null ">
+                <span *ngIf="trip.estimatedBudget != null">
+                  Estimated: ${{ trip.estimatedBudget }}
+                </span>
+
+                <span *ngIf="trip.actualCost != null">
+                  Actual: ${{ trip.actualCost }}
+                </span>
+              </p>
+
+              <p class="trip-notes" *ngIf="trip.notes">
+                {{ trip.notes }}
+              </p>
+
+              <div class="button-row">
+                <a [routerLink]="['/trips', trip.id]"> View Details </a>
+                <button type="button" (click)="editTrip(trip)" > Edit </button>
+                <button type="button" (click)="deleteTrip(trip.id)" > Delete </button>
+              </div>
+
             </article>
         </div>
     </section>

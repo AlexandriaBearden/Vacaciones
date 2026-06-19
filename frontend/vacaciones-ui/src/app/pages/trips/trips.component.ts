@@ -152,20 +152,42 @@ export class TripsComponent {
     }
   }
 
-  get upcomingTripCount(): number {
-    return this.activeTrips.length;
+
+  get snapshotTrips(): Trip[] {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const ninetyDaysFromNow = new Date(today);
+    ninetyDaysFromNow.setDate(today.getDate() + 90 );
+
+    return this.activeTrips
+      .filter(trip => {
+        if (!trip.startDate) return false;
+
+        const start = new Date(`${trip.startDate}T00:00:00`);
+        return start >= today && start <= ninetyDaysFromNow;
+      })
+
+    .sort((a, b) =>
+      Date.parse(`${a.startDate}T00:00:00`) -
+      Date.parse(`${b.startDate}T00:00:00`)
+    );
   }
 
-  get nextTrip(): Trip | null {
-    if (this.activeTrips.length === 0){
-      return null;
-    }
+  get nextSnapshotTrip(): Trip | null {
+    return this.snapshotTrips.length > 0 ? this.snapshotTrips[0] : null;
+  }
 
-    return [...this.activeTrips]
-      .sort((a, b) =>
-        new Date(a.startDate).getTime() -
-        new Date(b.startDate).getTime()
-      )[0];
+  get daysUntilNextSnapshotTrip(): number | null {
+    if (!this.nextSnapshotTrip) return null;
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const start = new Date(`${this.nextSnapshotTrip.startDate}T00:00:00`);
+
+    const differenceInMs = start.getTime() - today.getTime();
+    return Math.ceil(differenceInMs / (1000 * 60 * 60 * 24));
   }
 
   addTrip(): void {
