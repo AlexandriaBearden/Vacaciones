@@ -1,39 +1,59 @@
-<div class="page-shell">
-    <div class="login-card">
+<div class="login-shell">
 
-        <h2> Vacaciones </h2>
-        <p class="subtitle"> Plan, organize, and revisit your travel. </p>
+  <section class="login-visual">
+    <div class="visual-copy">
+
+    </div>
+  </section>
+
+  <section class="login-panel">
+
+    <div class="login-card">
+      <h1>Vacaciones</h1>
+
+      <div class="accent-line"></div>
+
+      <p class="subtitle">Plan well. Travel deeply.</p>
 
       <form (ngSubmit)="login()">
+
         <div class="form-group">
-          <label> Username </label>
+          <label>USERNAME</label>
           <input
             name="username"
             [(ngModel)]="user.username"
             (input)="onInputChange()"
-            required>
+            required
+          >
         </div>
 
         <div class="form-group">
-          <label> Password </label>
+          <label>PASSWORD</label>
           <input
             name="password"
             type="password"
             [(ngModel)]="user.password"
             (input)="onInputChange()"
-            required>
+            required
+          >
         </div>
 
-        <div class="button-row">
-          <button type="submit" [disabled]="isLoading">
-            {{ isLoading ? 'Logging in...' : 'Login' }}
-          </button>
+        <button type="submit" [disabled]="isLoading">
+          {{ isLoading ? 'LOGGING IN' : 'LOG IN' }}
+        </button>
 
-          <a routerLink="/register"> Create Account </a>
-        </div>
       </form>
 
-      <p class="message"> {{ message }}</p>
+      <div class="divider">
+        <span></span>
+        <p>OR</p>
+        <span></span>
+      </div>
 
+      <a routerLink="/register" class="create-link">Create Account</a>
+
+      <p class="message">{{ message }}</p>
     </div>
+  </section>
+
 </div>

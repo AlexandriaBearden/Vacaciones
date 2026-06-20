@@ -1,54 +1,83 @@
-<h2> Create Account </h2>
+<div class="page-shell">
+  <div class="register-card">
 
-<form (ngSubmit)="register()">
+    <h2>Create Account</h2>
+    <p class="subtitle">Set up your travel profile.</p>
 
-  <div>
-    <label> First Name </label>
-    <input
-      name="firstName"
-      [(ngModel)]="user.firstName"
-      (input)="onInputChange()"
-      required>
+    <form (ngSubmit)="register()">
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>First Name</label>
+          <input
+            name="firstName"
+            [(ngModel)]="user.firstName"
+            (input)="onInputChange()"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label>Username</label>
+          <input
+            name="username"
+            [(ngModel)]="user.username"
+            (input)="onInputChange()"
+            required
+          >
+        </div>
+
+        <div class="form-group full-width">
+          <label>Password</label>
+          <input
+            name="password"
+            type="password"
+            [(ngModel)]="user.password"
+            (input)="onInputChange()"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label>Home City</label>
+          <input
+            name="homeCity"
+            [(ngModel)]="user.homeCity"
+            (input)="onInputChange()"
+          >
+        </div>
+
+        <div class="form-group">
+          <label>Home State</label>
+          <input
+            name="homeState"
+            [(ngModel)]="user.homeState"
+            (input)="onInputChange()"
+          >
+        </div>
+
+        <div class="form-group full-width">
+          <label>Travel Style</label>
+          <input
+            name="travelStyle"
+            [(ngModel)]="user.travelStyle"
+            (input)="onInputChange()"
+            placeholder="Relaxed, adventurous, luxury, budget..."
+          >
+        </div>
+      </div>
+
+      <div class="button-row">
+        <button type="submit" [disabled]="isLoading">
+          {{ isLoading ? 'Creating account...' : 'Create Account' }}
+        </button>
+
+        <a routerLink="/login">Back to Login</a>
+      </div>
+
+    </form>
+
+    <p class="message">{{ message }}</p>
+
   </div>
-
-  <div>
-    <label> Username </label>
-    <input
-      name="username"
-      [(ngModel)]="user.username"
-      (input)="onInputChange()"
-      required>
-  </div>
-
-  <div>
-    <label> Password </label>
-    <input
-      name="password"
-      type="password"
-      [(ngModel)]="user.password"
-      (input)="onInputChange()"
-      required>
-  </div>
-
-  <div>
-    <label> Home City </label>
-    <input
-      name="homeCity"
-      [(ngModel)]="user.homeCity"
-      (input)="onInputChange()">
-  </div>
-
-  <div>
-    <label> Home State </label>
-    <input
-      name="homeState"
-      [(ngModel)]="user.homeState"
-      (input)="onInputChange()">
-  </div>
-
-  <button type="submit" [disabled]="isLoading">
-    {{ isLoading ? 'Creating Account...' : 'Create Account'}}
-  </button>
-</form>
-
-<p> {{ message }}</p>
+</div>

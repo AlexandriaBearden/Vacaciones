@@ -1,66 +1,102 @@
-.page-shell {
-  min-height: 100vh;
+
+.login-shell {
+  height: 100vh;
+  display: grid;
+  grid-template-columns: 34% 66%;
   background: #f5f6f7;
-  color: #1c1f24;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   font-family: 'Montserrat', Arial, sans-serif;
-  padding: 32px;
-  box-sizing: border-box;
+}
+
+.login-visual {
+  position: relative;
+  min-height: 100vh;
+  background:
+    linear-gradient(
+      rgba(0, 0, 0, 0.20),
+      rgba(0, 0, 0, 0.20)
+    ),
+  url("/assets/vacaciones-login.jpg");
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+
+.login-panel {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #f8f8f8;
+  padding: 40px 80px;
 }
 
 .login-card {
   width: 100%;
   max-width: 560px;
   background: #ffffff;
-  border: 1px solid #d8dadd;
-  padding: 48px 42px;
+  padding: 56px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.06);
   box-sizing: border-box;
-  box-shadow: 0 12px 32px #d8dadd;
+  text-align: center;
 }
 
-h2 {
-  margin: 0 0 10px;
-  font-family: 'Playfair Display', Georgia, "Times New Roman", serif;
-  font-weight: 300;
-  font-size: 2.4rem;
+.login-card form {
+  width: 100%;
+}
+
+.login-card h1 {
+  margin: 0;
   text-align: center;
-  color: pink;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: 3.5rem;
+  line-height: 1;
+  color: #1c1f24;
+}
+
+.accent-line {
+  width: 60px;
+  height: 1px;
+  background: #f3d8d3;
+  margin: 24px auto;
 }
 
 .subtitle {
   text-align: center;
-  margin: 0 auto 30px;
-  color: #5a6470;
-  font-size: 0.95rem;
-}
-
-.form-group, .button-row, .message {
-  max-width: 430px;
-  margin-left: auto;
-  margin-right: auto;
+  margin: 0 0 40px;
+  color: #4f5a63;
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .form-group {
-  margin-bottom: 20px;
+  width: 100%;
+  margin-bottom: 24px;
+  text-align: left;
 }
 
 .form-group label {
   display: block;
-  margin-bottom: 6px;
-  font-weight: 600;
-  font-size: 0.9rem;
+  margin-bottom: 8px;
   color: #1c1f24;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
 }
 
 .form-group input {
+  display: block;
   width: 100%;
-  padding: 12px;
+  height: 52px;
+  padding: 0 16px;
   border: 1px solid #cfd4d8;
   background: #ffffff;
-  color: #1c1f24;
   font-family: 'Montserrat', Arial, sans-serif;
+  font-size: 1rem;
   box-sizing: border-box;
 }
 
@@ -69,53 +105,97 @@ h2 {
   border-color: #6d818b;
 }
 
-.button-row {
-  display: flex;
-  gap: 10px;
-  margin-top: 16px;
-}
-
 button {
-  flex: 1;
-  padding: 12px 16px;
-  background: #111214;
-  color: #ffffff;
+  display: block;
+  width: 100%;
+  height: 56px;
+  margin-top: 12px;
+  padding: 0 16px;
   border: none;
-  font-weight: 600;
+  background: #111214;
+  color: white;
   font-family: 'Montserrat', Arial, sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
   cursor: pointer;
 }
 
 button:hover {
-  background: #262626;
+  background: #2b2b31;
 }
 
-button:last-child {
-  background: #f3d8d3;
-  color: #1c1f24;
+button:disabled {
+  background: #8a9298;
+  cursor: not-allowed;
 }
 
-button:last-child:hover {
-  background: #eac7c1;
+.divider {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 18px;
+  margin: 32px 0 24px;
+}
+
+.divider span {
+  height: 1px;
+  background: #e3e5e8;
+}
+
+.divider p {
+  margin: 0;
+  color: #5a6470;
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+}
+
+.create-link {
+  display: block;
+  text-align: center;
+  margin-top: 8px;
+  color: #6d818b;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.11em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: opacity 0.2s ease;
+}
+
+.create-link:hover {
+  opacity: 0.65;
 }
 
 .message {
-  margin-top: 14px;
+  margin-top: 24px;
   text-align: center;
+  color: #7b3f2f;
   font-size: 0.9rem;
-  color: #b94a48;
 }
 
-@media (max-width: 640px) {
+.message:empty {
+  display: none;
+}
+
+@media (max-width: 1000px) {
+  .login-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .login-visual {
+    display: none;
+  }
+
+  .login-panel {
+    padding: 100px 20px 40px;
+  }
+
   .login-card {
-    padding: 36px 24px;
-  }
+  padding: 40px 28px;
+}
 
-  h2 {
-    font-size: 2.3rem;
-  }
-
-  .button-row {
-    flex-direction: column;
-  }
+.login-card h1 {
+  font-size: 2.5rem;
+}
 }
