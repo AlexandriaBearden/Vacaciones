@@ -1,0 +1,153 @@
+.page-shell {
+  min-height: 100vh;
+  background: #f5f6f7;
+  color: #1c1f24;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 40px 24px 56px;
+  font-family: 'Montserrat', Arial, sans-serif;
+  box-sizing: border-box;
+}
+
+.register-card {
+  background: #ffffff;
+  border: 1px solid #d8dadd;
+  border-left: 4px solid #6d818b;
+  padding: 28px;
+  max-width: 680px;
+  margin: 40px auto 0;
+  box-sizing: border-box;
+}
+
+.register-card h2 {
+  margin: 0 0 10px;
+  font-family: 'Playfair Display', Georgia, "Times New Roman", serif;
+  font-weight: 300;
+  font-size: 2.6rem;
+  line-height: 1.1;
+  color: #1c1f24;
+}
+
+.subtitle {
+  margin: 0 0 24px;
+  color: #4f5a63;
+  line-height: 1.6;
+  font-size: 0.96rem;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 18px;
+}
+
+.form-group {
+  margin-bottom: 0;
+}
+
+.form-group.full-width {
+  grid-column: 1 / -1;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 6px;
+  color: #1c1f24;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #cfd4d8;
+  background: #ffffff;
+  color: #1c1f24;
+  font-family: 'Montserrat', Arial, sans-serif;
+  box-sizing: border-box;
+  font-size: 0.95rem;
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: #6d818b;
+}
+
+.button-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+  align-items: center;
+}
+
+.button-row button, .button-row a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  border: none;
+  background: #111214;
+  color: #ffffff;
+  text-decoration: none;
+  font-family: 'Montserrat', Arial, sans-serif;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.button-row button:hover, .button-row a:hover {
+  background: #2b2b31;
+}
+
+.button-row a {
+  background: #f3d8d3;
+  color: #1c1f24;
+}
+
+.button-row a:hover {
+  background: #eac7c1;
+}
+
+.button-row button:disabled {
+  background: #8a9298;
+  color: #f4f4f4;
+  cursor: not-allowed;
+}
+
+.message {
+  margin: 18px 0 0;
+  padding: 12px 14px;
+  background: #ffffff;
+  border: 1px solid #d8dadd;
+  color: #1c1f24;
+  font-size: 0.95rem;
+}
+
+.message:empty {
+  display: none;
+}
+
+@media (max-width: 800px) {
+
+  .page-shell {
+    padding: 24px 16px 40px;
+  }
+
+  .register-card {
+    margin-top: 20px;
+    padding: 24px;
+  }
+
+  .register-card h2 {
+    font-size: 2.3rem;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-group.full-width {
+    grid-column: auto;
+  }
+}

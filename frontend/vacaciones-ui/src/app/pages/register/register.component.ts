@@ -1,12 +1,12 @@
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TripService, RegisterRequest } from "../../services/trip.service";
 
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [ FormsModule ],
+  imports: [ FormsModule, RouterLink ],
   templateUrl: './register.component.html',
   styleUrl: './register.component.css'
 })
@@ -67,9 +67,10 @@ export class RegisterComponent {
     };
 
     this.tripsService.register(registerRequest).subscribe({
-      next: (response) => {
-        localStorage.setItem('user', JSON.stringify(response));
-        this.router.navigate(['/trip']);
+      next: () => {
+        this.message = 'Account created successfully!';
+        this.isLoading = false;
+        void this.router.navigateByUrl('/');
       },
       error: () => {
         this.message = 'Unable to create account.';
