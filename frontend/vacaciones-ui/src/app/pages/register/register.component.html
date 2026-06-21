@@ -1,83 +1,87 @@
-<div class="page-shell">
-  <div class="register-card">
+<div class="register-shell">
 
-    <h2>Create Account</h2>
-    <p class="subtitle">Set up your travel profile.</p>
+  <section class="register-visual"></section>
 
-    <form (ngSubmit)="register()">
+  <section class="register-panel">
 
-      <div class="form-grid">
-        <div class="form-group">
-          <label>First Name</label>
-          <input
-            name="firstName"
-            [(ngModel)]="user.firstName"
-            (input)="onInputChange()"
-            required
-          >
+    <div class="register-card">
+
+      <h1> Vacaciones </h1>
+      <div class="accent-line"></div>
+
+      <p class="subtitle"> Create your profile. </p>
+
+      <form (ngSubmit)="register()">
+
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label> First Name </label>
+            <input
+              name="firstName"
+              [(ngModel)]="user.firstName"
+              (input)="onInputChange()"
+              required>
+          </div>
+
+          <div class="form-group">
+            <label> Username </label>
+            <input
+              name="username"
+              [(ngModel)]="user.username"
+              (input)="onInputChange()"
+              required>
+          </div>
+
+          <div class="form-group">
+            <label> Password </label>
+            <input
+              name="password"
+              type="password"
+              [(ngModel)]="user.password"
+              (input)="onInputChange()"
+              required>
+          </div>
+
+          <div class="form-group">
+            <label> Home City </label>
+            <input
+              name="homeCity"
+              [(ngModel)]="user.homeCity"
+              (input)="onInputChange()"
+              >
+          </div>
+
+          <div class="form-group">
+            <label> Home State </label>
+            <input
+              name="homeState"
+              [(ngModel)]="user.homeState"
+              (input)="onInputChange()"
+              >
+          </div>
+
+          <div class="form-group">
+            <label> Travel Style </label>
+            <input
+              name="travelStyle"
+              [(ngModel)]="user.travelStyle"
+              (input)="onInputChange()"
+              placeholder="Relaxed, luxury...">
+          </div>
+
         </div>
 
-        <div class="form-group">
-          <label>Username</label>
-          <input
-            name="username"
-            [(ngModel)]="user.username"
-            (input)="onInputChange()"
-            required
-          >
-        </div>
+        <button type="submit" [disabled]="isLoading"> {{ isLoading ? 'CREATING ACCOUNT' : 'CREATE ACCOUNT' }} </button>
 
-        <div class="form-group full-width">
-          <label>Password</label>
-          <input
-            name="password"
-            type="password"
-            [(ngModel)]="user.password"
-            (input)="onInputChange()"
-            required
-          >
-        </div>
+      </form>
 
-        <div class="form-group">
-          <label>Home City</label>
-          <input
-            name="homeCity"
-            [(ngModel)]="user.homeCity"
-            (input)="onInputChange()"
-          >
-        </div>
+      <a routerLink="/" class="login-link"> Back to Login </a>
 
-        <div class="form-group">
-          <label>Home State</label>
-          <input
-            name="homeState"
-            [(ngModel)]="user.homeState"
-            (input)="onInputChange()"
-          >
-        </div>
+      <p class="message"> {{ message }} </p>
 
-        <div class="form-group full-width">
-          <label>Travel Style</label>
-          <input
-            name="travelStyle"
-            [(ngModel)]="user.travelStyle"
-            (input)="onInputChange()"
-            placeholder="Relaxed, adventurous, luxury, budget..."
-          >
-        </div>
-      </div>
+    </div>
 
-      <div class="button-row">
-        <button type="submit" [disabled]="isLoading">
-          {{ isLoading ? 'Creating account...' : 'Create Account' }}
-        </button>
+  </section>
 
-        <a routerLink="/login">Back to Login</a>
-      </div>
-
-    </form>
-
-    <p class="message">{{ message }}</p>
-
-  </div>
 </div>
