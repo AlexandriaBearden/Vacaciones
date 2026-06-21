@@ -11,7 +11,7 @@
 
     <div class="traveler-intro">
       <h1> Welcome back, {{ displayName }}</h1>
-      <p> 📍 {{ homeLocation }}</p>
+      <p class="traveler-location"> Home / {{ homeLocation }}</p>
     </div>
   </div>
   </section>
@@ -23,17 +23,22 @@
       <button
        type="button"
         *ngIf="!isEditingProfile"
-        (click)="startEditProfile()">📍
-        > Edit Profile</button>
+        (click)="startEditProfile()"> Edit Profile</button>
     </div>
 
     <div *ngIf="!isEditingProfile" >
 
-      <p>📍 {{ homeLocation }}</p>
+      <p><span class="detail-label"> Home </span> {{ homeLocation }} </p>
 
-      <p *ngIf="currentUser.preferredTemperatureUnit"><strong> Preferred Temperature Unit: </strong> °{{ currentUser.preferredTemperatureUnit }} </p>
+      <p *ngIf="currentUser.preferredTemperatureUnit">
+        <span class="detail-label">Preferred Temperature</span>
+        °{{ currentUser.preferredTemperatureUnit }}
+      </p>
 
-      <p *ngIf="currentUser.preferredCurrency"><strong> Preferred Currency: </strong> {{ currencyDisplay }} </p>
+      <p *ngIf="currentUser.preferredCurrency">
+        <span class="detail-label">Preferred Currency</span>
+        {{ currencyDisplay }}
+      </p>
     </div>
 
     <div *ngIf="isEditingProfile && editableUser" >

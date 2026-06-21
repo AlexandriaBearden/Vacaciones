@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TripService, RegisterRequest } from "../../services/trip.service";
 
+
 @Component({
   selector: 'app-register',
   standalone: true,
