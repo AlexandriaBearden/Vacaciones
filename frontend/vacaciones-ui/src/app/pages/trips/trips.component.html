@@ -1,310 +1,322 @@
-<div class="page-shell">
-  <section class="traveler-hero">
-  <div class="traveler-cover">
-    <button class="logout-button" type="button" (click)="logout()"> Logout </button>
-  </div>
+<div class="app-shell">
 
-  <div class="traveler-profile">
-    <div class="profile-avatar">
-      {{ displayName.charAt(0)}}
-    </div>
+  <aside class="sidebar">
+    <div class="sidebar-logo">Vacaciones</div>
 
-    <div class="traveler-intro">
-      <h1> Welcome back, {{ displayName }}</h1>
-      <p class="traveler-location"> Home / {{ homeLocation }}</p>
-    </div>
-  </div>
-  </section>
- <section class="dashboard-grid">
-  <section class="profile-card" *ngIf="currentUser" >
-    <div class="profile-card-header">
-     <h3> Personal Details </h3>
+    <nav class="sidebar-nav">
+      <a class="active">Dashboard</a>
+      <a>Trips</a>
+      <a>Bookings</a>
+      <a>Activities</a>
+      <a>Profile</a>
+    </nav>
 
-      <button
-       type="button"
-        *ngIf="!isEditingProfile"
-        (click)="startEditProfile()"> Edit Profile</button>
-    </div>
+  </aside>
 
-    <div *ngIf="!isEditingProfile" >
+  <main class="dashboard-main">
 
-      <p><span class="detail-label"> Home </span> {{ homeLocation }} </p>
-
-      <p *ngIf="currentUser.preferredTemperatureUnit">
-        <span class="detail-label">Preferred Temperature</span>
-        °{{ currentUser.preferredTemperatureUnit }}
-      </p>
-
-      <p *ngIf="currentUser.preferredCurrency">
-        <span class="detail-label">Preferred Currency</span>
-        {{ currencyDisplay }}
-      </p>
-    </div>
-
-    <div *ngIf="isEditingProfile && editableUser" >
-
-      <div class="form-group">
-        <label> First Name </label>
-        <input [(ngModel)]="editableUser.firstName">
+    <header class="dashboard-header">
+      <div>
+        <p class="eyebrow">Home / {{ homeLocation }}</p>
+        <h1>Welcome back, {{ displayName }}</h1>
       </div>
 
-      <div class="form-group">
-        <label> Home City </label>
-        <input [(ngModel)]="editableUser.homeCity">
+      <button type="button" class="logout-button" (click)="logout()">Logout</button>
+
+    </header>
+
+    <section class="featured-trip" *ngIf="nextSnapshotTrip">
+      <div class="featured-overlay">
+        <p class="featured-number">{{ daysUntilNextSnapshotTrip }}</p>
+        <p>days to go</p>
       </div>
 
-      <div class="form-group">
-        <label> Home State </label>
-        <input [(ngModel)]="editableUser.homeState">
+      <div class="featured-content">
+        <p class="eyebrow">What’s Ahead</p>
+        <h2>{{ nextSnapshotTrip.title }}</h2>
+        <p>{{ nextSnapshotTrip.destination }}</p>
       </div>
-
-      <div class="form-group">
-        <label> Preferred Temperature Unit </label>
-        <select [(ngModel)]="editableUser.preferredTemperatureUnit">
-          <option value="F"> Fahrenheit </option>
-          <option value="C"> Celsius </option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label> Preferred Currency </label>
-        <select [(ngModel)]="editableUser.preferredCurrency">
-          <option value="USD">🇺🇸 $ USD</option>
-          <option value="EUR">🇪🇺 € EUR</option>
-          <option value="GBP">🇬🇧 £ GBP</option>
-          <option value="JPY">🇯🇵 ¥ JPY</option>
-          <option value="CAD">🇨🇦 $ CAD</option>
-        </select>
-      </div>
-
-      <div class="button-row">
-        <button type="button" (click)="saveProfile()"> Save </button>
-        <button type="button" (click)="cancelEditProfile()"> Cancel </button>
-      </div>
-    </div>
-
-  </section>
-
-  <section class="assistant-card">
-    <h3>What's Ahead</h3>
-    <div *ngIf="snapshotTrips.length === 0">
-      <p class="ahead-message"> No trips planned within the next three months. </p>
-      <p class="ahead-subtext"> When one gets closer, Vacaciones will help you prepare. </p>
-    </div>
-
-    <div *ngIf="nextSnapshotTrip">
-      <p class="ahead-label"> {{ snapshotTrips.length}} trip{{ snapshotTrips.length === 1 ? '' : 's' }}
-      coming up in the next three months.</p>
-
-      <p class="ahead-destination"> {{ nextSnapshotTrip.destination }} </p>
-
-      <p class="ahead-countdown"> {{ daysUntilNextSnapshotTrip }} day{{ daysUntilNextSnapshotTrip === 1 ? '' : 's'}} away.</p>
-      <p class="ahead-message">
-        {{ snapshotTrips.length === 1 ? 'This trip is' : 'These trips are' }}
-        coming up quickly - consider keeping up with weather conditions, travel requirements, and destination insights!
-      </p>
-    </div>
-  </section>
- </section>
-
-  <section class="toolbar">
-    <h2> My Trips </h2>
-
-    <div class="button-row">
-        <button type="button" (click)="startCreate()">
-            {{ showForm ? 'Hide Form' : 'Add New Trip'}}
-        </button>
-        <button type="button" (click)="generateReport()"> Generate Report </button>
-
-    </div>
-  </section>
-
-    <section class="form-panel">
-        <div class="form-group">
-            <label for="search"> Search Trips </label>
-            <input
-                    id="search"
-                    name="search"
-                    type="text"
-                    [(ngModel)]="searchTerm"
-                    placeholder="Search by title or destination">
-        </div>
     </section>
 
-  <p class="message" *ngIf="message"> {{ message }}</p>
-
-  <section #tripForm class="form-panel" *ngIf="showForm || isEditing">
-    <h3> {{ isEditing ? 'Edit Trip' : 'Add New Trip' }} </h3>
-
-    <form (ngSubmit)="isEditing ? updateTrip() : addTrip()">
-
-      <div class="form-group">
-        <label for="title"> Title </label>
-        <input id="title" name="title" [(ngModel)]="newTrip.title">
+    <section class="featured-trip empty-featured" *ngIf="!nextSnapshotTrip">
+      <div class="featured-content">
+        <p class="eyebrow">What’s Ahead</p>
+        <h2>No trips coming up soon</h2>
+        <p>When one gets closer, Vacaciones will help you prepare.</p>
       </div>
-
-      <div class="form-group">
-        <label for="destination"> Destination </label>
-        <input id="destination" name="destination" [(ngModel)]="newTrip.destination">
-      </div>
-
-      <div class="form-group">
-        <label for="startDate"> Start Date </label>
-        <input id="startDate" type="date" name="startDate" [(ngModel)]="newTrip.startDate">
-      </div>
-
-      <div class="form-group">
-        <label for="endDate"> End Date </label>
-        <input id="endDate"  type="date" name="endDate" [(ngModel)]="newTrip.endDate">
-      </div>
-
-      <div class="form-group">
-          <label for="status"> Status </label>
-          <select name="status" id="status" [(ngModel)]="newTrip.status">
-              <option *ngFor="let status of statusOptions" [value]="status">
-                  {{ status }}
-              </option>
-          </select>
-      </div>
-
-      <div class="form-group">
-          <label for="estimatedBudget"> Estimated Budget </label>
-          <input
-                  id="estimatedBudget"
-                  type="number"
-                  name="estimatedBudget"
-                  [(ngModel)]="newTrip.estimatedBudget"
-                  min="0"
-                  step="0.01">
-      </div>
-
-     <div class="form-group">
-         <label for="actualCost"> Actual Cost </label>
-         <input
-                 id="actualCost"
-                 type="number"
-                 name="actualCost"
-                 [(ngModel)]="newTrip.actualCost"
-                 min="0"
-                 step="0.01">
-     </div>
-
-      <div class="form-group">
-        <label for="notes"> Notes </label>
-        <textarea id="notes" name="notes" rows="4" [(ngModel)]="newTrip.notes"></textarea>
-      </div>
-
-      <div class="button-row">
-        <button type="submit"> {{ isEditing ? 'Update Trip' : 'Save Trip' }} </button>
-        <button type="button" (click)="resetForm()"> Cancel </button>
-      </div>
-    </form>
-  </section>
-
-  <section *ngIf="trips.length === 0" class="empty-state">
-    <p> No trips yet! Add your first trip. </p>
-  </section>
-
-    <section *ngIf="filteredActiveTrips.length > 0">
-        <h3> Upcoming Trips </h3>
-        <div class="trip-list">
-            <article class="trip-card" *ngFor="let trip of filteredActiveTrips">
-              <div class="trip-card-header">
-                <div>
-                  <h4> {{ trip.title }}</h4>
-                  <p class="trip-destination"> {{ trip.destination }} </p>
-                </div>
-
-                <span class="status-badge"> {{ trip.status }} </span>
-              </div>
-
-              <p class="trip-dates">
-                {{ trip.startDate }} - {{ trip.endDate }}
-              </p>
-
-              <p class="trip-costs" *ngIf="trip.estimatedBudget != null ||  trip.actualCost != null ">
-                <span *ngIf="trip.estimatedBudget != null">
-                  Estimated: ${{ trip.estimatedBudget }}
-                </span>
-
-                <span *ngIf="trip.actualCost != null">
-                  Actual: ${{ trip.actualCost }}
-                </span>
-              </p>
-
-              <p class="trip-notes" *ngIf="trip.notes">
-                {{ trip.notes }}
-              </p>
-
-              <div class="button-row">
-                <a [routerLink]="['/trips', trip.id]"> View Details </a>
-                <button type="button" (click)="editTrip(trip)" > Edit </button>
-                <button type="button" (click)="deleteTrip(trip.id)" > Delete </button>
-              </div>
-
-            </article>
-        </div>
     </section>
 
-  <section *ngIf="filteredPastTrips.length > 0">
-    <h3> Past Trips </h3>
+    <section class="dashboard-grid">
+      <article class="dashboard-card" *ngIf="currentUser">
+        <div class="card-header">
+          <h3>Personal Details</h3>
+          <button type="button" *ngIf="!isEditingProfile" (click)="startEditProfile()">Edit</button>
+        </div>
 
-    <div class="trip-list">
-      <article class="trip-card" *ngFor="let trip of filteredPastTrips">
+        <div *ngIf="!isEditingProfile">
+          <p><span>Home</span>{{ homeLocation }}</p>
+          <p *ngIf="currentUser.preferredTemperatureUnit">
+            <span>Temperature</span>°{{ currentUser.preferredTemperatureUnit }}
+          </p>
+          <p *ngIf="currentUser.preferredCurrency">
+            <span>Currency</span>{{ currencyDisplay }}
+          </p>
+        </div>
 
-        <h4> {{ trip.title }}</h4>
-        <p><strong> Destination: </strong> {{ trip.destination }}</p>
-        <p><strong> Dates: </strong> {{ trip.startDate }} - {{trip.endDate }}</p>
-          <p><strong>Status: </strong> {{ trip.status || 'Completed' }}</p>
-          <p *ngIf="trip.estimatedBudget != null"><strong>Estimated Budget: </strong> ${{ trip.estimatedBudget }}</p>
-          <p *ngIf="trip.actualCost != null"><strong>Actual Cost: </strong> ${{ trip.actualCost }}</p>
-        <p *ngIf="trip.notes"><strong> Notes: </strong> {{ trip.notes }}</p>
+        <div *ngIf="isEditingProfile && editableUser">
+          <div class="form-group">
+            <label>First Name</label>
+            <input [(ngModel)]="editableUser.firstName">
+          </div>
 
-        <div class="button-row">
-            <a [routerLink]="['/trips', trip.id]">View Details</a>
-          <button type="button" (click)="editTrip(trip)"> Edit </button>
-          <button type="button" (click)="deleteTrip(trip.id)"> Delete </button>
+          <div class="form-group">
+            <label>Home City</label>
+            <input [(ngModel)]="editableUser.homeCity">
+          </div>
+
+          <div class="form-group">
+            <label>Home State</label>
+            <input [(ngModel)]="editableUser.homeState">
+          </div>
+
+          <div class="form-group">
+            <label>Preferred Temperature Unit</label>
+            <select [(ngModel)]="editableUser.preferredTemperatureUnit">
+              <option value="F">Fahrenheit</option>
+              <option value="C">Celsius</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Preferred Currency</label>
+            <select [(ngModel)]="editableUser.preferredCurrency">
+              <option value="USD">🇺🇸 $ USD</option>
+              <option value="EUR">🇪🇺 € EUR</option>
+              <option value="GBP">🇬🇧 £ GBP</option>
+              <option value="JPY">🇯🇵 ¥ JPY</option>
+              <option value="CAD">🇨🇦 $ CAD</option>
+            </select>
+          </div>
+
+          <div class="button-row">
+            <button type="button" (click)="saveProfile()">Save</button>
+            <button type="button" (click)="cancelEditProfile()">Cancel</button>
+          </div>
         </div>
       </article>
-    </div>
-  </section>
 
-    <section #reportSection *ngIf="showReport && trips.length > 0">
-        <h3> Trip Summary Report </h3>
-        <div class="button-row">
-        <button type="button" (click)="hideReport()"> Hide Report </button>
+      <article class="dashboard-card">
+        <h3>Trip Overview</h3>
+        <div class="stat-row">
+          <div>
+            <strong>{{ activeTrips.length }}</strong>
+            <span>Upcoming</span>
+          </div>
+          <div>
+            <strong>{{ pastTrips.length }}</strong>
+            <span>Past</span>
+          </div>
+          <div>
+            <strong>{{ trips.length }}</strong>
+            <span>Total</span>
+          </div>
         </div>
-        <p class="report-timestamp"> Generated: {{ reportGeneratedAt | date: 'medium'}}</p>
+      </article>
+
+      <article class="dashboard-card wide-card">
+        <h3>Travel Assistant</h3>
+
+        <p *ngIf="snapshotTrips.length === 0">
+          No trips planned for the next three months!
+        </p>
+
+        <p *ngIf="nextSnapshotTrip">
+          {{ nextSnapshotTrip.destination }} is {{ daysUntilNextSnapshotTrip }}
+          day{{ daysUntilNextSnapshotTrip === 1 ? '' : 's' }} away. Keep an eye on weather conditions,
+          travel requirements, and travel details!
+        </p>
+      </article>
+    </section>
+
+    <section class="trip-management">
+      <div class="section-title-row">
+        <h2>My Trips</h2>
+
+        <div class="section-actions">
+          <button
+            type="button"
+            (click)="startCreate()">
+            {{ showForm ? 'Hide Form' : 'Add New Trip' }}
+          </button>
+
+          <button
+            type="button"
+            (click)="generateReport()">
+            Generate Report
+          </button>
+        </div>
+      </div>
+
+      <section class="form-panel">
+        <div class="form-group">
+          <label for="search">Search Trips</label>
+          <input
+            id="search"
+            name="search"
+            type="text"
+            [(ngModel)]="searchTerm"
+            placeholder="Search by title or destination">
+        </div>
+      </section>
+
+      <p class="message" *ngIf="message">{{ message }}</p>
+
+      <section #tripForm class="form-panel add-trip-panel" *ngIf="showForm || isEditing">
+        <h3>{{ isEditing ? 'Edit Trip' : 'Add New Trip' }}</h3>
+
+        <form (ngSubmit)="isEditing ? updateTrip() : addTrip()">
+          <div class="form-group">
+            <label for="title">Title</label>
+            <input id="title" name="title" [(ngModel)]="newTrip.title">
+          </div>
+
+          <div class="form-group">
+            <label for="destination">Destination</label>
+            <input id="destination" name="destination" [(ngModel)]="newTrip.destination">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="startDate">Start Date</label>
+              <input id="startDate" type="date" name="startDate" [(ngModel)]="newTrip.startDate">
+            </div>
+
+            <div class="form-group">
+              <label for="endDate">End Date</label>
+              <input id="endDate" type="date" name="endDate" [(ngModel)]="newTrip.endDate">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="status">Status</label>
+            <select name="status" id="status" [(ngModel)]="newTrip.status">
+              <option *ngFor="let status of statusOptions" [value]="status">
+                {{ status }}
+              </option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="estimatedBudget">Estimated Budget</label>
+              <input id="estimatedBudget" type="number" name="estimatedBudget" [(ngModel)]="newTrip.estimatedBudget">
+            </div>
+
+            <div class="form-group">
+              <label for="actualCost">Actual Cost</label>
+              <input id="actualCost" type="number" name="actualCost" [(ngModel)]="newTrip.actualCost">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="notes">Notes</label>
+            <textarea id="notes" name="notes" rows="4" [(ngModel)]="newTrip.notes"></textarea>
+          </div>
+
+          <div class="button-row">
+            <button type="submit">{{ isEditing ? 'Update Trip' : 'Save Trip' }}</button>
+            <button type="button" (click)="resetForm()">Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <section *ngIf="trips.length === 0" class="empty-state">
+        <p>No trips yet. Add your first trip.</p>
+      </section>
+
+      <section *ngIf="filteredActiveTrips.length > 0">
+        <h3>Upcoming Trips</h3>
+
+        <div class="trip-list">
+          <article class="trip-card" *ngFor="let trip of filteredActiveTrips">
+            <div>
+              <h4>{{ trip.title }}</h4>
+              <p class="trip-destination">{{ trip.destination }}</p>
+              <p class="trip-dates">{{ trip.startDate }} - {{ trip.endDate }}</p>
+              <p class="trip-notes" *ngIf="trip.notes">{{ trip.notes }}</p>
+            </div>
+
+            <div class="trip-actions">
+              <span class="status-badge">{{ trip.status }}</span>
+              <a [routerLink]="['/trips', trip.id]">View Details</a>
+              <button type="button" (click)="editTrip(trip)">Edit</button>
+              <button type="button" (click)="deleteTrip(trip.id)">Delete</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section *ngIf="filteredPastTrips.length > 0">
+        <h3>Past Trips</h3>
+
+        <div class="trip-list">
+          <article class="trip-card" *ngFor="let trip of filteredPastTrips">
+            <div>
+              <h4>{{ trip.title }}</h4>
+              <p class="trip-destination">{{ trip.destination }}</p>
+              <p class="trip-dates">{{ trip.startDate }} - {{ trip.endDate }}</p>
+            </div>
+
+            <div class="trip-actions">
+              <span class="status-badge">{{ trip.status || 'Completed' }}</span>
+              <a [routerLink]="['/trips', trip.id]">View Details</a>
+              <button type="button" (click)="editTrip(trip)">Edit</button>
+              <button type="button" (click)="deleteTrip(trip.id)">Delete</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section #reportSection *ngIf="showReport && trips.length > 0">
+        <h3>Trip Summary Report</h3>
+
+        <div class="button-row">
+          <button type="button" (click)="hideReport()">Hide Report</button>
+        </div>
+
+        <p class="report-timestamp">Generated: {{ reportGeneratedAt | date: 'medium' }}</p>
+
         <div class="report-table-wrap">
-        <table class="report-table">
+          <table class="report-table">
             <thead>
-                <tr>
-                    <th> Title </th>
-                    <th> Destination </th>
-                    <th> Start Date </th>
-                    <th> End Date </th>
-                    <th> Status </th>
-                    <th> Estimated Budget </th>
-                    <th> Actual Cost </th>
-                    <th> Notes </th>
-                </tr>
+            <tr>
+              <th>Title</th>
+              <th>Destination</th>
+              <th>Start Date</th>
+              <th>End Date</th>
+              <th>Status</th>
+              <th>Estimated Budget</th>
+              <th>Actual Cost</th>
+              <th>Notes</th>
+            </tr>
             </thead>
 
             <tbody>
-                <tr *ngFor="let trip of trips">
-                    <td> {{ trip.title }} </td>
-                    <td> {{ trip.destination }} </td>
-                    <td> {{ trip.startDate }} </td>
-                    <td> {{ trip.endDate }} </td>
-                    <td> {{ trip.status }} </td>
-                    <td> {{ trip.estimatedBudget != null ? ('$' + trip.estimatedBudget) : '-' }} </td>
-                    <td> {{ trip.actualCost != null ? ('$' + trip.actualCost) : '-'}} </td>
-                    <td> {{ trip.notes || '-' }} </td>
-                </tr>
+            <tr *ngFor="let trip of trips">
+              <td>{{ trip.title }}</td>
+              <td>{{ trip.destination }}</td>
+              <td>{{ trip.startDate }}</td>
+              <td>{{ trip.endDate }}</td>
+              <td>{{ trip.status }}</td>
+              <td>{{ trip.estimatedBudget != null ? ('$' + trip.estimatedBudget) : '-' }}</td>
+              <td>{{ trip.actualCost != null ? ('$' + trip.actualCost) : '-' }}</td>
+              <td>{{ trip.notes || '-' }}</td>
+            </tr>
             </tbody>
-        </table>
+          </table>
         </div>
+      </section>
     </section>
 
-
+  </main>
 </div>
