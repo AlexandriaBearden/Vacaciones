@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import {ActivatedRoute, Router, RouterModule} from '@angular/router';
 import { TripService, Trip, Activity, Booking, WeatherSummary } from "../../services/trip.service";
 import { ViewChild, ElementRef } from "@angular/core";
+import { DomSanitizer, SafeResourceUrl } from "@angular/platform-browser";
 
 @Component({
   selector: 'app-trip-details',
@@ -61,8 +62,16 @@ export class TripDetailsComponent implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private tripService: TripService
+    private tripService: TripService,
+    private sanitizer: DomSanitizer
   ) {
+  }
+
+  get destinationMapUrl(): SafeResourceUrl {
+    const destination = this.trip?.destination || 'travel destination';
+    const url = `https://www.google.com/maps?q=${encodeURIComponent(destination)}&output=embed`;
+
+    return this.sanitizer.bypassSecurityTrustResourceUrl(url);
   }
 
   get seasonInsight(): string {
@@ -133,12 +142,16 @@ export class TripDetailsComponent implements OnInit {
 
   }
 
+  get temperatureUnit(): 'F' | 'C' {
+    return (JSON.parse(localStorage.getItem('user') || '{}')?.preferredTemperatureUnit === 'C') ? 'C' : 'F';
+  }
+
   loadWeather(): void {
     if (!this.trip?.destination) return;
 
     this.weatherMessage = '';
 
-    this.tripService.getWeatherForDestination(this.trip.destination).subscribe({
+    this.tripService.getWeatherForDestination(this.trip.destination, this.temperatureUnit).subscribe({
       next: (data) => {
         this.weather = data;
       },
@@ -147,6 +160,52 @@ export class TripDetailsComponent implements OnInit {
         this.weatherMessage = 'Weather information is currently unavailable.';
       }
     });
+  }
+
+  get weatherIcon(): string {
+    if (!this.weather) return '🌤️';
+
+    switch (this.weather.weatherCode) {
+      case 0:
+        return '☀️';
+
+      case 1:
+        return '🌤️';
+
+      case 2:
+        return '⛅';
+
+      case 3:
+        return '☁️';
+
+      case 45:
+      case 48:
+        return '🌫️';
+
+      case 51:
+      case 53:
+      case 55:
+        return '🌦️';
+
+      case 61:
+      case 63:
+      case 65:
+      case 80:
+      case 81:
+      case 82:
+        return '🌧️';
+
+      case 71:
+      case 73:
+      case 75:
+        return '❄️';
+
+      case 95:
+        return '⛈️';
+
+      default:
+        return '🌤️';
+    }
   }
 
   scrollToActivityForm(): void {
@@ -175,6 +234,8 @@ export class TripDetailsComponent implements OnInit {
       this.loadBookings();
     });
   }
+
+
 
   loadTrip(): void {
     this.tripService.getTripById(this.tripId).subscribe({

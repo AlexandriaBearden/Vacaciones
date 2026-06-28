@@ -56,7 +56,7 @@
   justify-content: space-between;
   gap: 24px;
   align-items: flex-start;
-  margin-bottom: 24px;
+  margin-bottom: 22px;
 }
 
 .section-actions {
@@ -95,26 +95,26 @@
 }
 
 .featured-trip {
-  min-height: 250px;
-  border-radius: 22px;
-  margin-bottom: 24px;
-  padding: 24px;
+  min-height: 330px;
+  border-radius: 18px;
+  margin-bottom: 26px;
+  padding: 42px;
   box-sizing: border-box;
   background-image:
-    linear-gradient(rgba(0,0,0,0.12), rgba(0,0,0,0.22)),
+    linear-gradient(90deg, rgba(17,18,20,0.58), rgba(17,18,20,0.15)),
     url("/assets/vacaciones-login.jpg");
   background-size: cover;
   background-position: center;
   display: flex;
   align-items: flex-end;
-  justify-content: space-between;
+  justify-content: flex-start;
   color: #ffffff;
 }
 
 .empty-featured {
   background-image:
     linear-gradient(rgba(0,0,0,0.18), rgba(0,0,0,0.28)),
-    url("/assets/vacaciones-login.jpg");
+    url("/assets/trip-hero-image.jpg");
 }
 
 .featured-overlay {
@@ -142,16 +142,21 @@
 }
 
 .featured-content {
-  text-align: right;
-  max-width: 520px;
+  text-align: left;
+  max-width: 720px;
 }
 
 .featured-content h2 {
   margin: 0 0 8px;
   font-family: 'Playfair Display', Georgia, serif;
   font-style: italic;
-  font-size: 2.7rem;
+  font-size: 3.3rem;
   font-weight: 400;
+  line-height: 1;
+}
+
+.featured-content, .eyebrow {
+  color: rgba(255, 255, 255, 0.78);
 }
 
 .featured-content p {
@@ -416,6 +421,7 @@ button:hover,
   }
 
   .dashboard-main {
+    max-width: 1240px;
     padding: 20px;
   }
 

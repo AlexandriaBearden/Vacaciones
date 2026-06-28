@@ -151,7 +151,7 @@ export class TripService {
     return this.http.put<AuthUser>(`${this.apiUrl}/auth/users/${userId}`, user);
   }
 
-  getWeatherForDestination(destination: string): Observable<WeatherSummary> {
+  getWeatherForDestination(destination: string, unit: 'F' | 'C' = 'F'): Observable<WeatherSummary> {
     const searchTerm = destination.split(',')[0].trim();
 
     const geocodeUrl =
@@ -169,11 +169,13 @@ export class TripService {
           throw new Error(`Location not found for: ${searchTerm}`);
         }
 
+        const temperatureUnit = unit === 'C' ? 'celsius' : 'fahrenheit';
+
         const weatherUrl =
           `https://api.open-meteo.com/v1/forecast?latitude=${location.latitude}&longitude=${location.longitude}` +
           `&current=temperature_2m,apparent_temperature,weather_code` +
           `&daily=temperature_2m_max,temperature_2m_min` +
-          `&temperature_unit=fahrenheit&forecast_days=1`;
+          `&temperature_unit=${temperatureUnit}&forecast_days=1`;
 
         return this.http.get<any>(weatherUrl).pipe(
           map((weatherResponse) => {

@@ -31,10 +31,12 @@
       </div>
     </section>
 
-    <section class="trip-hero">
-      <div class="hero-overlay">
-        <p class="countdown-number">{{ daysUntilTrip }}</p>
-        <p class="countdown-label">days to go</p>
+    <section class="trip-map-hero">
+      <iframe [src]="destinationMapUrl" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+
+      <div class="map-overlay">
+        <p class="countdown-number"> {{ daysUntilTrip }}</p>
+        <p class="countdown-label"> days to go </p>
 
         <p class="hero-message" *ngIf="daysUntilTrip > 30">
           Plenty of time to finalize bookings and build your itinerary.
@@ -45,7 +47,7 @@
         </p>
 
         <p class="hero-message" *ngIf="daysUntilTrip <= 7">
-          Departure is approaching. Double-check reservations and packing plans.
+          Departure is approaching - Doublecheck reservations and packing plans!
         </p>
       </div>
     </section>
@@ -67,19 +69,28 @@
         </div>
       </article>
 
-      <article class="overview-card">
+      <article class="overview-card weather-card">
         <h3> Weather </h3>
 
-        <div *ngIf="weather">
-          <p>
-            <strong> {{ weather.temperature }} </strong>
-            {{ weather.weatherDescription }}
-          </p>
+        <div *ngIf="weather" class="weather-content">
+          <div class="weather-main">
+            <span class="weather-icon"> {{ weatherIcon }} </span>
 
-          <p> Feels like {{ weather.apparentTemperature }}</p>
+            <div>
+              <p class="weather-temp">
+                {{ weather.temperature }} °{{ temperatureUnit }}
+              </p>
 
-          <p> High {{ weather.maxTemp }} / Low {{ weather.minTemp }}</p>
+              <p class="weather-description">
+                {{ weather.weatherDescription }}
+              </p>
+            </div>
+          </div>
 
+          <div class="weather-details">
+            <p> Feels like {{ weather.apparentTemperature }}°{{ temperatureUnit }} </p>
+            <p> High {{ weather.maxTemp }}°{{temperatureUnit}} Low {{ weather.minTemp }}°{{temperatureUnit}}</p>
+          </div>
         </div>
 
         <p *ngIf="!weather && !weatherMessage"> Loading weather... </p>
