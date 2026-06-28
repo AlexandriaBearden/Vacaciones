@@ -1,27 +1,38 @@
-# VacacionesUi
+# Vacaciones
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 17.3.17.
 
-## Development server
+A full-stack travel management application built with Angular and Spring Boot that helps users organize
+trips, track expenses, manage bookings and activities, and stay informed with destination weather insights. 
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+### Live Demo 
 
-## Code scaffolding
+## Features
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
 
-## Build
+- Secure user registration and authentication
+- Create, edit, and manage trips
+- Track estimated and actual travel costs
+- Organize activities and bookings
+- Destination weather integration
+- Generate trip reports 
+- Responsive user interface
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+## Tech Stack
 
-## Running unit tests
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+### Frontend 
+ 
+ - Angular 
+ - TypeScript
+ - CSS
 
-## Running end-to-end tests
+### Backend 
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+- Spring Boot
+- Java 
+- Spring Data JPA
+- Spring Security
 
-## Further help
+### Database
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+- MySQL 

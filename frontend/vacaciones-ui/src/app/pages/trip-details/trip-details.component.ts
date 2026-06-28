@@ -2,7 +2,7 @@ import {Component, OnInit} from '@angular/core';
 import { CommonModule } from '@angular/common'
 import { FormsModule } from '@angular/forms';
 import {ActivatedRoute, Router, RouterModule} from '@angular/router';
-import { TripService, Trip, Activity, Booking } from "../../services/trip.service";
+import { TripService, Trip, Activity, Booking, WeatherSummary } from "../../services/trip.service";
 import { ViewChild, ElementRef } from "@angular/core";
 
 @Component({
@@ -19,6 +19,8 @@ export class TripDetailsComponent implements OnInit {
   tripId!: number;
   activities: Activity[] = [];
   bookings: Booking[] = [];
+  weather: WeatherSummary | null  = null;
+  weatherMessage = '';
 
   bookingTypeOptions: string[] = [
     'Hotel',
@@ -131,6 +133,21 @@ export class TripDetailsComponent implements OnInit {
 
   }
 
+  loadWeather(): void {
+    if (!this.trip?.destination) return;
+
+    this.weatherMessage = '';
+
+    this.tripService.getWeatherForDestination(this.trip.destination).subscribe({
+      next: (data) => {
+        this.weather = data;
+      },
+      error: (err) => {
+        console.error('Error loading weather', err);
+        this.weatherMessage = 'Weather information is currently unavailable.';
+      }
+    });
+  }
 
   scrollToActivityForm(): void {
     setTimeout(() => {
@@ -163,6 +180,7 @@ export class TripDetailsComponent implements OnInit {
     this.tripService.getTripById(this.tripId).subscribe({
       next: (data) => {
         this.trip = data;
+        this.loadWeather();
       }, error: (err) => {
         console.error('Error loading trip:', err)
         this.message = 'Could not load trip.'
