@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
+import { map, switchMap } from 'rxjs/operators';
 
 export interface AuthUser {
   id: number;
@@ -55,6 +56,24 @@ export interface Booking {
   confirmationNumber: string;
   cost?: number;
   notes?: string;
+}
+
+export interface WeatherLocation {
+  name: string;
+  country: string;
+  latitude: number;
+  longitude: number;
+  timezone: string;
+}
+
+export interface WeatherSummary {
+  location: WeatherLocation;
+  temperature: number;
+  apparentTemperature: number;
+  weatherCode: number;
+  weatherDescription: string;
+  maxTemp: number;
+  minTemp: number;
 }
 
 @Injectable({
@@ -130,6 +149,81 @@ export class TripService {
 
   updateUserProfile(userId: number, user: AuthUser): Observable<AuthUser> {
     return this.http.put<AuthUser>(`${this.apiUrl}/auth/users/${userId}`, user);
+  }
+
+  getWeatherForDestination(destination: string): Observable<WeatherSummary> {
+    const searchTerm = destination.split(',')[0].trim();
+
+    const geocodeUrl =
+      `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(searchTerm)}&count=1&language=en&format=json`;
+
+    console.log('Weather search term:', searchTerm);
+
+    return this.http.get<any>(geocodeUrl).pipe(
+      switchMap((geoResponse) => {
+        console.log('Geocode response:', geoResponse);
+
+        const location = geoResponse.results?.[0];
+
+        if (!location) {
+          throw new Error(`Location not found for: ${searchTerm}`);
+        }
+
+        const weatherUrl =
+          `https://api.open-meteo.com/v1/forecast?latitude=${location.latitude}&longitude=${location.longitude}` +
+          `&current=temperature_2m,apparent_temperature,weather_code` +
+          `&daily=temperature_2m_max,temperature_2m_min` +
+          `&temperature_unit=fahrenheit&forecast_days=1`;
+
+        return this.http.get<any>(weatherUrl).pipe(
+          map((weatherResponse) => {
+            console.log('Weather response:', weatherResponse);
+
+            return {
+              location: {
+                name: location.name,
+                country: location.country,
+                latitude: location.latitude,
+                longitude: location.longitude,
+                timezone: location.timezone
+              },
+              temperature: weatherResponse.current.temperature_2m,
+              apparentTemperature: weatherResponse.current.apparent_temperature,
+              weatherCode: weatherResponse.current.weather_code,
+              weatherDescription: this.getWeatherDescription(weatherResponse.current.weather_code),
+              maxTemp: weatherResponse.daily.temperature_2m_max[0],
+              minTemp: weatherResponse.daily.temperature_2m_min[0]
+            };
+          })
+        );
+      })
+    );
+  }
+
+  private getWeatherDescription(code:number): string {
+    const weatherCodes: {[key: number]: string} = {
+      0: 'Clear sky',
+      1: 'Mostly clear',
+      2: 'Partly Cloudy',
+      3: 'Cloudy',
+      45: 'Foggy',
+      48: 'Depositing rime fog',
+      51: 'Light drizzle',
+      53: 'Moderate drizzle',
+      55: 'Dense drizzle',
+      61: 'Light rain',
+      63: 'Rain',
+      65: 'Heavy rain',
+      71: 'Light snow',
+      73: 'Snow',
+      75: 'Heavy snow',
+      80: 'Light showers',
+      81: 'Showers',
+      82: 'Heavy showers',
+      95: 'Thunderstorm'
+    };
+
+    return weatherCodes[code] || 'Weather Unavailable'
   }
 
 }

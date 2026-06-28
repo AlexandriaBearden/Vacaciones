@@ -68,6 +68,25 @@
       </article>
 
       <article class="overview-card">
+        <h3> Weather </h3>
+
+        <div *ngIf="weather">
+          <p>
+            <strong> {{ weather.temperature }} </strong>
+            {{ weather.weatherDescription }}
+          </p>
+
+          <p> Feels like {{ weather.apparentTemperature }}</p>
+
+          <p> High {{ weather.maxTemp }} / Low {{ weather.minTemp }}</p>
+
+        </div>
+
+        <p *ngIf="!weather && !weatherMessage"> Loading weather... </p>
+        <p *ngIf="weatherMessage"> {{ weatherMessage }} </p>
+      </article>
+
+      <article class="overview-card">
         <h3>Budget Overview</h3>
         <p><strong>${{ getTotalBookingCost() }}</strong> booked so far</p>
 
