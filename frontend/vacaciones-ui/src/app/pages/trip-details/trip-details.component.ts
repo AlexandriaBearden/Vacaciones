@@ -5,6 +5,27 @@ import {ActivatedRoute, Router, RouterModule} from '@angular/router';
 import { TripService, Trip, Activity, Booking } from "../../services/trip.service";
 import { ViewChild, ElementRef } from "@angular/core";
 
+type TripWorkspaceTab =
+  | 'overview'
+  | 'itinerary'
+  | 'reservations'
+  | 'saved-places'
+  | 'budget';
+
+interface ItineraryDay {
+  dayNumber: number;
+  date: string;
+  activities: Activity[];
+}
+
+interface SavedPlace {
+  id: number;
+  name: string;
+  category: string;
+  location: string;
+  notes?: string;
+}
+
 @Component({
   selector: 'app-trip-details',
   standalone: true,
@@ -19,6 +40,34 @@ export class TripDetailsComponent implements OnInit {
   tripId!: number;
   activities: Activity[] = [];
   bookings: Booking[] = [];
+  savedPlaces: SavedPlace[] = [];
+
+  activeTab: TripWorkspaceTab = 'overview';
+
+  readonly workspaceTabs: ReadonlyArray<{
+    id: TripWorkspaceTab;
+    label: string;
+  }> = [
+    { id: 'overview', label: 'Overview' },
+    { id: 'itinerary', label: 'Itinerary' },
+    { id: 'reservations', label: 'Reservations' },
+    { id: 'saved-places', label: 'Saved Places' },
+    { id: 'budget', label: 'Budget' },
+  ];
+
+  openActivityDialog(): void {
+    const dialog = this.activityDialog?.nativeElement;
+
+    if(dialog && !dialog.open) {
+      dialog.showModal();
+    }
+  }
+
+
+
+  setActiveTab(tab: TripWorkspaceTab): void {
+    this.activeTab = tab;
+  }
 
   bookingTypeOptions: string[] = [
     'Hotel',
@@ -39,6 +88,7 @@ export class TripDetailsComponent implements OnInit {
 
   @ViewChild('activityFormRef') activityFormElement?: ElementRef;
   @ViewChild('bookingFormRef') bookingFormElement?: ElementRef;
+  @ViewChild('activityDialog') activityDialog?: ElementRef<HTMLDialogElement>;
 
   newActivity: Activity = {
     name: '',
@@ -131,6 +181,33 @@ export class TripDetailsComponent implements OnInit {
 
   }
 
+  get itineraryDays(): ItineraryDay[] {
+    if (!this.trip) return [];
+
+    const start = new Date(this.trip.startDate);
+    const end = new Date(this.trip.endDate);
+
+    const days: ItineraryDay[] = [];
+    const current = new Date(start);
+
+    while (current <= end) {
+      const date = current.toISOString().slice(0,10);
+
+      days.push({
+        dayNumber: days.length +1,
+        date: date,
+        activities: this.activities.filter(
+          activity => activity.activityDate === date
+        )
+      });
+
+      current.setUTCDate(current.getUTCDate() + 1);
+    }
+
+    return days;
+
+  }
+
 
   scrollToActivityForm(): void {
     setTimeout(() => {
@@ -151,12 +228,65 @@ export class TripDetailsComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.route.paramMap.subscribe(params => {
+  /*  this.route.paramMap.subscribe(params => {
       this.tripId = Number(params.get('id'));
       this.loadTrip();
       this.loadActivities();
       this.loadBookings();
-    });
+    }); */
+
+    this.tripId = 1;
+
+    this.trip = {
+      id: 1,
+      title: 'Japan 2027',
+      destination: 'Tokyo, Japan',
+      startDate: '2027-03-12',
+      endDate: '2027-03-19',
+      status: 'Planning',
+      estimatedBudget: 5000,
+      actualCost: 0,
+      notes: 'Explore Tokyo'
+    };
+
+    this.activities = [
+      {
+        id: 1,
+        name: 'Explore Sensō-ji Temple',
+        activityDate: '2027-03-14',
+        location: 'Asakusa, Tokyo',
+        notes: 'Visit early to avoid the crowds.'
+      },
+      {
+        id: 2,
+        name: 'Explore Nakamise Shopping Street',
+        activityDate: '2027-03-14',
+        location: 'Asakusa, Tokyo',
+        notes: 'Browse traditional shops and try local snacks.'
+      },
+      {
+        id: 3,
+        name: 'Visit Shinjuku Gyoen',
+        activityDate: '2027-03-15',
+        location: 'Shinjuku, Tokyo',
+        notes: 'Spend the morning exploring the gardens.'
+      },
+      {
+        id: 4,
+        name: 'Explore Shibuya',
+        activityDate: '2027-03-15',
+        location: 'Shibuya, Tokyo',
+        notes: ''
+      },
+      {
+        id: 5,
+        name: 'Visit Tsukiji Outer Market',
+        activityDate: '2027-03-16',
+        location: 'Tsukiji, Tokyo',
+        notes: 'Breakfast and local food.'
+      }
+    ];
+
   }
 
   loadTrip(): void {
@@ -184,11 +314,16 @@ export class TripDetailsComponent implements OnInit {
     return selected >= start && selected <= end;
   }
 
-  startCreateActivity(): void {
+  startCreateActivity(date?: string): void {
     this.resetActivityForm();
+
+    if (date) {
+      this.newActivity.activityDate = date;
+    }
+
     this.showActivityForm = true;
     this.message = '';
-    this.scrollToActivityForm();
+    this.openActivityDialog();
   }
 
   addActivity(): void {
@@ -240,9 +375,9 @@ export class TripDetailsComponent implements OnInit {
 
     this.isEditingActivity = true;
     this.editingActivityId = activity.id;
-    this.scrollToActivityForm();
     this.message = '';
     this.showActivityForm = true;
+    this.openActivityDialog();
   }
 
   updateActivity(): void {
@@ -308,6 +443,7 @@ export class TripDetailsComponent implements OnInit {
     this.isEditingActivity = false;
     this.editingActivityId = undefined;
     this.showActivityForm = false;
+    this.activityDialog?.nativeElement.close();
   }
 
   loadActivities(): void {
