@@ -105,56 +105,130 @@
       </article>
     </section>
 
-    <section class="itinerary-section" *ngIf="activeTab === 'itinerary'">
+    <section class="itinerary-section"
+             *ngIf="activeTab === 'itinerary'">
 
       <div class="itinerary-heading">
-        <h2> Itinerary </h2>
-        <p> Plan your trip, one day at a time. </p>
+
+        <div>
+          <h2>Your itinerary</h2>
+          <p>Plan your trip, one day at a time.</p>
+        </div>
+
+        <div class="itinerary-duration">
+          <strong>{{ itineraryDays.length | number:'2.0-0' }}</strong>
+          <span>Days of adventure</span>
+        </div>
+
       </div>
 
-      <article class="itinerary-day" *ngFor="let day of itineraryDays">
-        <div class="day-header">
-        <span class="day-number">
-          Day {{ day.dayNumber }}
-        </span>
+      <div class="itinerary-timeline">
 
-          <h3> {{ day.date | date: 'EEEE, MMMM, d' : 'UTC' }} </h3>
-          <button
-          type="button"
-          class="day-add-button"
-          (click)="startCreateActivity(day.date)">
-            + Add Activity
-          </button>
-        </div>
+        <div class="itinerary-day-row"
+             *ngFor="let day of itineraryDays; trackBy: trackByDay">
 
-        <div class="day-empty" *ngIf="day.activities.length === 0"> Nothing planned yet. </div>
-
-        <div class="day-activity"
-             *ngFor="let activity of day.activities">
-
-          <div class="activity-information">
-            <strong>{{ activity.name }}</strong>
-            <p>{{ activity.location }}</p>
-
-            <p *ngIf="activity.notes" class="activity-notes">
-              {{ activity.notes }}
-            </p>
+          <div class="day-marker">
+            <span>Day</span>
+            <strong>{{ day.dayNumber | number:'2.0-0' }}</strong>
           </div>
 
-          <div class="activity-actions">
-            <button type="button"
-                    (click)="editActivity(activity)">
-              Edit
-            </button>
+          <article class="itinerary-day">
 
-            <button type="button"
-                    (click)="deleteActivity(activity.id)">
-              Delete
-            </button>
-          </div>
+            <div class="day-header">
+
+              <div class="day-heading">
+                <h3>{{ day.date | date:'EEEE, MMMM d':'UTC' }}</h3>
+
+                <p>
+                  {{ day.activities.length }}
+                  {{ day.activities.length === 1
+                  ? 'planned activity'
+                  : 'planned activities' }}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                class="day-add-button"
+                (click)="startCreateActivity(day.date)">
+                + Add activity
+              </button>
+
+            </div>
+
+            <div class="day-empty"
+                 *ngIf="day.activities.length === 0">
+              <p>A day full of possibilities.</p>
+              <span>Nothing planned yet.</span>
+            </div>
+
+            <div class="day-activity"
+                 *ngFor="let activity of day.activities">
+
+              <div class="activity-information">
+
+                <strong>{{ activity.name }}</strong>
+
+                <p class="activity-location">
+                  {{ activity.location }}
+                </p>
+
+                <p *ngIf="activity.notes"
+                   class="activity-notes">
+                  {{ activity.notes }}
+                </p>
+
+              </div>
+
+              <div class="activity-actions"
+                   (keydown.escape)="closeActivityMenu(); menuTrigger.focus()">
+
+                <button
+                  #menuTrigger
+                  type="button"
+                  class="activity-menu-trigger"
+                  [attr.aria-label]="'Options for ' + activity.name"
+                  [attr.aria-expanded]="openActivityMenuId === activity.id"
+                  (click)="toggleActivityMenu(activity.id)">
+
+                  <svg width="20" height="20"
+                       viewBox="0 0 24 24"
+                       fill="currentColor"
+                       aria-hidden="true">
+                    <circle cx="5" cy="12" r="1.5"/>
+                    <circle cx="12" cy="12" r="1.5"/>
+                    <circle cx="19" cy="12" r="1.5"/>
+                  </svg>
+
+                </button>
+
+                <div class="activity-menu"
+                     *ngIf="openActivityMenuId === activity.id">
+
+                  <button
+                    type="button"
+                    (click)="closeActivityMenu(); editActivity(activity)">
+                    Edit activity
+                  </button>
+
+                  <button
+                    type="button"
+                    class="delete-action"
+                    (click)="closeActivityMenu(); deleteActivity(activity.id)">
+                    Delete activity
+                  </button>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </article>
 
         </div>
-      </article>
+
+      </div>
 
     </section>
 

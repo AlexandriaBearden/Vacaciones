@@ -732,6 +732,310 @@ button:hover,
   margin-bottom: 16px;
 }
 
+/* Itinerary workspace */
+
+.itinerary-section {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.itinerary-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #e3e3e3;
+}
+
+.itinerary-heading h2 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  font-weight: 500;
+}
+
+.itinerary-heading p {
+  margin: 0;
+  color: #4f5a63;
+  font-size: 14px;
+}
+
+.itinerary-duration {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+  gap: 4px;
+}
+
+.itinerary-duration strong {
+  font-size: 30px;
+  font-weight: 500;
+}
+
+.itinerary-duration span {
+  font-size: 11px;
+  color: #4f5a63;
+}
+
+.itinerary-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.itinerary-day-row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 20px;
+}
+
+.day-marker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding-top: 16px;
+}
+
+.day-marker span {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: #4f5a63;
+}
+
+.day-marker strong {
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.day-marker::after {
+  content: '';
+  width: 2px;
+  flex: 1;
+  background: #f3d8d3;
+  margin-top: 12px;
+}
+
+.itinerary-day-row:last-child .day-marker::after {
+  display: none;
+}
+
+.itinerary-day {
+  min-width: 0;
+  background: #ffffff;
+  border: 1px solid #e3e3e3;
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.day-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e3e3e3;
+}
+
+.day-heading h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.day-heading p {
+  margin: 0;
+  font-size: 12px;
+  color: #4f5a63;
+}
+
+.day-add-button {
+  background: #f3d8d3;
+  color: #111214;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.day-add-button:hover {
+  background: #eac5be;
+}
+
+.day-empty {
+  padding: 24px 12px 8px;
+  text-align: center;
+  color: #4f5a63;
+}
+
+.day-empty p {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.day-empty span {
+  font-size: 12px;
+}
+
+.day-activity {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 0;
+}
+
+.day-activity + .day-activity {
+  border-top: 1px solid #e3e3e3;
+}
+
+.day-activity:last-child {
+  padding-bottom: 0;
+}
+
+.activity-information {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.activity-information strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.activity-location {
+  margin: 6px 0;
+  font-size: 12px;
+  color: #4f5a63;
+}
+
+.activity-notes {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #4f5a63;
+}
+
+.activity-actions {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.activity-menu-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  color: #4f5a63;
+  cursor: pointer;
+}
+
+.activity-menu-trigger:hover,
+.activity-menu-trigger[aria-expanded="true"] {
+  background: #f5f6f7;
+  color: #111214;
+}
+
+.activity-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 10;
+  min-width: 160px;
+  padding: 6px;
+  background: #ffffff;
+  border: 1px solid #e3e3e3;
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(17, 18, 20, 0.06);
+}
+
+.activity-menu button {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  color: #4f5a63;
+  font-family: inherit;
+  font-size: 12px;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: normal;
+  cursor: pointer;
+}
+
+.activity-menu button:hover {
+  background: #f5f6f7;
+  color: #111214;
+}
+
+.activity-menu .delete-action {
+  color: #b54747;
+}
+
+.activity-menu .delete-action:hover {
+  background: #fdf2f2;
+  color: #b54747;
+}
+
+.activity-actions button {
+  background: transparent;
+  border: none;
+  color: #4f5a63;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  text-transform: none;
+  letter-spacing: normal;
+  cursor: pointer;
+}
+
+.activity-actions button:hover {
+  background: #f5f6f7;
+  color: #111214;
+}
+
+@media (max-width: 600px) {
+  .itinerary-day-row {
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .day-marker strong {
+    font-size: 24px;
+  }
+
+  .itinerary-day {
+    padding: 16px;
+  }
+
+  .day-header,
+  .day-activity {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .itinerary-duration span {
+    display: none;
+  }
+}
+
 @media (max-width: 480px) {
   .activity-dialog .form-row {
     grid-template-columns: 1fr;
