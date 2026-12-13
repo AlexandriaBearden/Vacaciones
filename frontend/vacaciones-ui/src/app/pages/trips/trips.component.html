@@ -3,12 +3,55 @@
   <aside class="sidebar">
     <div class="sidebar-logo">Vacaciones</div>
 
-    <nav class="sidebar-nav">
-      <a class="active">Dashboard</a>
-      <a>Trips</a>
-      <a>Bookings</a>
-      <a>Activities</a>
-      <a>Profile</a>
+    <nav class="sidebar-nav" aria-label="Main navigation">
+
+      <p class="sidebar-label">Workspace</p>
+
+      <a routerLink="/trips" class="active" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/>
+          <rect x="14" y="14" width="7" height="7" rx="1"/>
+        </svg>
+        <span>Dashboard</span>
+      </a>
+
+      <a href="#my-trips">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="5" y="6" width="14" height="15" rx="2"/>
+          <path d="M9 6V3h6v3M9 10v7M15 10v7"/>
+        </svg>
+        <span>My trips</span>
+      </a>
+
+      <span class="sidebar-placeholder">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6 4h12v17l-6-4-6 4V4Z"/>
+    </svg>
+    <span>Saved places</span>
+  </span>
+
+      <span class="sidebar-placeholder">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="m16 8-3 5-5 3 3-5 5-3Z"/>
+    </svg>
+    <span>Discover</span>
+  </span>
+
+      <div class="sidebar-divider"></div>
+
+      <p class="sidebar-label">Account</p>
+
+      <a href="#profile">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
+        </svg>
+        <span>Profile</span>
+      </a>
+
     </nav>
 
   </aside>
@@ -16,129 +59,240 @@
   <main class="dashboard-main">
 
     <header class="dashboard-header">
-      <div>
-        <p class="eyebrow">Home / {{ homeLocation }}</p>
-        <h1>Welcome back, {{ displayName }}</h1>
+
+      <div class="dashboard-welcome">
+        <p class="eyebrow">Your personal travel space</p>
+
+        <h1>Where to next, {{ displayName }}?</h1>
+
+        <p class="welcome-description">
+          A world of possibilities, all in one place.
+        </p>
       </div>
 
-      <button type="button" class="logout-button" (click)="logout()">Logout</button>
+      <div class="header-actions">
+        <button
+          type="button"
+          class="primary-button"
+          (click)="startCreate()">
+          + New trip
+        </button>
+
+        <button
+          type="button"
+          class="logout-button"
+          (click)="logout()">
+          Logout
+        </button>
+      </div>
 
     </header>
 
-    <section class="featured-trip" *ngIf="nextSnapshotTrip">
-      <div class="featured-overlay">
-        <p class="featured-number">{{ daysUntilNextSnapshotTrip }}</p>
-        <p>days to go</p>
-      </div>
+    <section
+      class="featured-trip"
+      *ngIf="nextUpcomingTrip as featuredTrip; else noUpcomingTrip">
+
+      <div class="featured-image"></div>
 
       <div class="featured-content">
-        <p class="eyebrow">What’s Ahead</p>
-        <h2>{{ nextSnapshotTrip.title }}</h2>
-        <p>{{ nextSnapshotTrip.destination }}</p>
+
+        <div class="featured-heading">
+          <p class="eyebrow">Your next adventure</p>
+
+          <span class="featured-status">
+        {{ featuredTrip.status }}
+      </span>
+        </div>
+
+        <h2>{{ featuredTrip.title }}</h2>
+
+        <div class="featured-meta">
+
+  <span class="featured-meta-item">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/>
+      <circle cx="12" cy="10" r="2.5"/>
+    </svg>
+
+    {{ featuredTrip.destination }}
+  </span>
+
+          <span class="featured-meta-item">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="16" rx="2"/>
+      <path d="M16 3v4M8 3v4M3 10h18"/>
+    </svg>
+
+            {{ featuredTrip.startDate | date:'MMM d':'UTC' }}
+            –
+            {{ featuredTrip.endDate | date:'MMM d, y':'UTC' }}
+  </span>
+
+        </div>
+
+        <div class="featured-footer">
+
+          <div class="featured-countdown">
+            <div>
+              <strong>{{ daysUntilNextUpcomingTrip }}</strong>
+              <span>days</span>
+            </div>
+
+            <p>Until your next adventure</p>
+          </div>
+
+          <a
+            class="primary-button featured-link"
+            [routerLink]="['/trips', featuredTrip.id]">
+            Continue planning &rarr;
+          </a>
+
+        </div>
+
       </div>
+
     </section>
 
-    <section class="featured-trip empty-featured" *ngIf="!nextSnapshotTrip">
-      <div class="featured-content">
-        <p class="eyebrow">What’s Ahead</p>
-        <h2>No trips coming up soon</h2>
-        <p>When one gets closer, Vacaciones will help you prepare.</p>
-      </div>
+    <ng-template #noUpcomingTrip>
+
+      <section class="featured-trip empty-featured">
+
+        <div class="featured-image"></div>
+
+        <div class="featured-content">
+
+          <p class="eyebrow">The world is waiting</p>
+
+          <h2>Every adventure starts somewhere.</h2>
+
+          <p class="welcome-description">
+            Find somewhere new to explore, or return to
+            somewhere you love.
+          </p>
+
+          <button
+            type="button"
+            class="primary-button"
+            (click)="startCreate()">
+            Plan your next trip
+          </button>
+
+        </div>
+
+      </section>
+
+    </ng-template>
+
+    <section class="dashboard-stats" aria-label="Trip statistics">
+
+      <article class="stat-card">
+
+        <div class="stat-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M17 21v-8l-5-3V4a1 1 0 0 0-2 0v6l-5 3v8l6-3 6 3Z"/>
+          </svg>
+        </div>
+
+        <strong class="stat-value">
+          {{ activeTrips.length | number:'2.0-0' }}
+        </strong>
+
+        <h3>Upcoming trips</h3>
+        <p>Adventures ahead</p>
+
+      </article>
+
+      <article class="stat-card">
+
+        <div class="stat-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <ellipse cx="12" cy="12" rx="4" ry="9"/>
+            <path d="M3 12h18"/>
+          </svg>
+        </div>
+
+        <strong class="stat-value">
+          {{ pastTrips.length | number:'2.0-0' }}
+        </strong>
+
+        <h3>Past trips</h3>
+        <p>Adventures behind you</p>
+
+      </article>
+
+      <article class="stat-card">
+
+        <div class="stat-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="5" y="6" width="14" height="15" rx="2"/>
+            <path d="M9 6V3h6v3M9 10v7M15 10v7"/>
+          </svg>
+        </div>
+
+        <strong class="stat-value">
+          {{ trips.length | number:'2.0-0' }}
+        </strong>
+
+        <h3>Total trips</h3>
+        <p>Your travel collection</p>
+
+      </article>
+
     </section>
 
     <section class="dashboard-grid">
-      <article class="dashboard-card" *ngIf="currentUser">
-        <div class="card-header">
-          <h3>Personal Details</h3>
-          <button type="button" *ngIf="!isEditingProfile" (click)="startEditProfile()">Edit</button>
+
+
+      <article class="travel-assistant">
+
+        <div class="assistant-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21
+               l-2.5-6.5L3 12l6.5-2.5L12 3Z"/>
+            <path d="M20 2v4M18 4h4"/>
+          </svg>
         </div>
 
-        <div *ngIf="!isEditingProfile">
-          <p><span>Home</span>{{ homeLocation }}</p>
-          <p *ngIf="currentUser.preferredTemperatureUnit">
-            <span>Temperature</span>°{{ currentUser.preferredTemperatureUnit }}
-          </p>
-          <p *ngIf="currentUser.preferredCurrency">
-            <span>Currency</span>{{ currencyDisplay }}
-          </p>
+        <div class="assistant-content">
+
+          <p class="eyebrow">Your travel companion</p>
+
+          <h3>A little preparation goes a long way.</h3>
+
+          <ng-container *ngIf="nextSnapshotTrip as upcomingTrip; else assistantEmpty">
+
+            <p class="assistant-description">
+              Your adventure to {{ upcomingTrip.destination }}
+              is getting closer. Now is a great time to review
+              your reservations, travel documents, and
+              destination requirements.
+            </p>
+
+            <a
+              class="assistant-link"
+              [routerLink]="['/trips', upcomingTrip.id]">
+              Review your trip &rarr;
+            </a>
+
+          </ng-container>
+
+          <ng-template #assistantEmpty>
+
+            <p class="assistant-description">
+              A little inspiration can lead to an incredible
+              adventure. When your next trip approaches,
+              we'll help you prepare for the journey ahead.
+            </p>
+
+          </ng-template>
+
         </div>
 
-        <div *ngIf="isEditingProfile && editableUser">
-          <div class="form-group">
-            <label>First Name</label>
-            <input [(ngModel)]="editableUser.firstName">
-          </div>
-
-          <div class="form-group">
-            <label>Home City</label>
-            <input [(ngModel)]="editableUser.homeCity">
-          </div>
-
-          <div class="form-group">
-            <label>Home State</label>
-            <input [(ngModel)]="editableUser.homeState">
-          </div>
-
-          <div class="form-group">
-            <label>Preferred Temperature Unit</label>
-            <select [(ngModel)]="editableUser.preferredTemperatureUnit">
-              <option value="F">Fahrenheit</option>
-              <option value="C">Celsius</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label>Preferred Currency</label>
-            <select [(ngModel)]="editableUser.preferredCurrency">
-              <option value="USD">🇺🇸 $ USD</option>
-              <option value="EUR">🇪🇺 € EUR</option>
-              <option value="GBP">🇬🇧 £ GBP</option>
-              <option value="JPY">🇯🇵 ¥ JPY</option>
-              <option value="CAD">🇨🇦 $ CAD</option>
-            </select>
-          </div>
-
-          <div class="button-row">
-            <button type="button" (click)="saveProfile()">Save</button>
-            <button type="button" (click)="cancelEditProfile()">Cancel</button>
-          </div>
-        </div>
-      </article>
-
-      <article class="dashboard-card">
-        <h3>Trip Overview</h3>
-        <div class="stat-row">
-          <div>
-            <strong>{{ activeTrips.length }}</strong>
-            <span>Upcoming</span>
-          </div>
-          <div>
-            <strong>{{ pastTrips.length }}</strong>
-            <span>Past</span>
-          </div>
-          <div>
-            <strong>{{ trips.length }}</strong>
-            <span>Total</span>
-          </div>
-        </div>
-      </article>
-
-      <article class="dashboard-card wide-card">
-        <h3>Travel Assistant</h3>
-
-        <p *ngIf="snapshotTrips.length === 0">
-          No trips planned for the next three months!
-        </p>
-
-        <p *ngIf="nextSnapshotTrip">
-          {{ nextSnapshotTrip.destination }} is {{ daysUntilNextSnapshotTrip }}
-          day{{ daysUntilNextSnapshotTrip === 1 ? '' : 's' }} away. Keep an eye on weather conditions,
-          travel requirements, and travel details!
-        </p>
       </article>
     </section>
 
-    <section class="trip-management">
+    <section class="trip-management" id="my-trips">
       <div class="section-title-row">
         <h2>My Trips</h2>
 
@@ -168,6 +322,33 @@
             placeholder="Search by title or destination">
         </div>
       </section>
+
+      <div class="trip-filters" aria-label="Filter trips">
+
+        <button
+          *ngFor="let filter of tripFilters"
+          type="button"
+          class="trip-filter"
+          [class.active]="activeTripFilter === filter.value"
+          [attr.aria-pressed]="activeTripFilter === filter.value"
+          (click)="setTripFilter(filter.value)">
+
+          {{ filter.label }}
+
+        </button>
+
+      </div>
+
+      <p class="empty-state"
+         *ngIf="trips.length > 0 &&
+          (activeTripFilter === 'all'
+            ? filteredActiveTrips.length === 0 &&
+              filteredPastTrips.length === 0
+            : activeTripFilter === 'upcoming'
+              ? filteredActiveTrips.length === 0
+              : filteredPastTrips.length === 0)">
+        No trips match your current filters.
+      </p>
 
       <p class="message" *ngIf="message">{{ message }}</p>
 
@@ -234,7 +415,8 @@
         <p>No trips yet. Add your first trip.</p>
       </section>
 
-      <section *ngIf="filteredActiveTrips.length > 0">
+      <section *ngIf="activeTripFilter !== 'past'
+                && filteredActiveTrips.length > 0">
         <h3>Upcoming Trips</h3>
 
         <div class="trip-list">
@@ -256,7 +438,8 @@
         </div>
       </section>
 
-      <section *ngIf="filteredPastTrips.length > 0">
+      <section *ngIf="activeTripFilter !== 'upcoming'
+                && filteredPastTrips.length > 0">
         <h3>Past Trips</h3>
 
         <div class="trip-list">
@@ -317,6 +500,66 @@
         </div>
       </section>
     </section>
+
+    <article class="dashboard-card profile-card"
+             id="profile"
+             *ngIf="currentUser">
+      <div class="card-header">
+        <h3>Personal Details</h3>
+        <button type="button" *ngIf="!isEditingProfile" (click)="startEditProfile()">Edit</button>
+      </div>
+
+      <div *ngIf="!isEditingProfile">
+        <p><span>Home</span>{{ homeLocation }}</p>
+        <p *ngIf="currentUser.preferredTemperatureUnit">
+          <span>Temperature</span>°{{ currentUser.preferredTemperatureUnit }}
+        </p>
+        <p *ngIf="currentUser.preferredCurrency">
+          <span>Currency</span>{{ currencyDisplay }}
+        </p>
+      </div>
+
+      <div *ngIf="isEditingProfile && editableUser">
+        <div class="form-group">
+          <label>First Name</label>
+          <input [(ngModel)]="editableUser.firstName">
+        </div>
+
+        <div class="form-group">
+          <label>Home City</label>
+          <input [(ngModel)]="editableUser.homeCity">
+        </div>
+
+        <div class="form-group">
+          <label>Home State</label>
+          <input [(ngModel)]="editableUser.homeState">
+        </div>
+
+        <div class="form-group">
+          <label>Preferred Temperature Unit</label>
+          <select [(ngModel)]="editableUser.preferredTemperatureUnit">
+            <option value="F">Fahrenheit</option>
+            <option value="C">Celsius</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Preferred Currency</label>
+          <select [(ngModel)]="editableUser.preferredCurrency">
+            <option value="USD">🇺🇸 $ USD</option>
+            <option value="EUR">🇪🇺 € EUR</option>
+            <option value="GBP">🇬🇧 £ GBP</option>
+            <option value="JPY">🇯🇵 ¥ JPY</option>
+            <option value="CAD">🇨🇦 $ CAD</option>
+          </select>
+        </div>
+
+        <div class="button-row">
+          <button type="button" (click)="saveProfile()">Save</button>
+          <button type="button" (click)="cancelEditProfile()">Cancel</button>
+        </div>
+      </div>
+    </article>
 
   </main>
 </div>
