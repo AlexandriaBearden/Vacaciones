@@ -5,6 +5,8 @@ import {Router, RouterModule} from "@angular/router";
 import {TripService, Trip, AuthUser} from "../../services/trip.service";
 import { ViewChild, ElementRef } from "@angular/core";
 
+type TripFilter = 'all' | 'upcoming' | 'past';
+
 @Component({
   selector: 'app-trips',
   standalone: true,
@@ -44,6 +46,21 @@ export class TripsComponent {
   editableUser: AuthUser | null = null;
 
 
+  activeTripFilter: TripFilter = 'all';
+
+  readonly tripFilters: {
+    label: string;
+    value: TripFilter;
+  }[] = [
+    { label: 'All trips', value: 'all' },
+    { label: 'Upcoming', value: 'upcoming' },
+    { label: 'Past', value: 'past' }
+  ];
+
+  setTripFilter(filter: TripFilter): void {
+    this.activeTripFilter = filter;
+  }
+
   constructor(private tripsService: TripService, private router: Router) {
   }
 
@@ -66,6 +83,7 @@ export class TripsComponent {
   }
 
   ngOnInit(): void {
+    /*
     const storedUser = localStorage.getItem('user');
 
     if(storedUser) {
@@ -81,6 +99,53 @@ export class TripsComponent {
 
     return this.trips.filter(trip => {
       if(!trip.endDate) return false;
+
+      const end = new Date(`${trip.endDate}T00:00:00`);
+      return end >= today;
+    }); */
+      this.trips = [
+        {
+          id: 1,
+          title: 'Japan, 2027',
+          destination: 'Tokyo, Japan',
+          startDate: '2027-03-12',
+          endDate: '2027-03-19',
+          status: 'Planning',
+          estimatedBudget: 5000,
+          actualCost: 0,
+          notes: 'Birthday adventure'
+        },
+        {
+          id: 2,
+          title: 'Summer in Denmark',
+          destination: 'Copenhagen, Denmark',
+          startDate: '2027-07-10',
+          endDate: '2027-07-16',
+          status: 'Planning',
+          estimatedBudget: 3500,
+          actualCost: 0,
+          notes: ''
+        },
+        {
+          id: 3,
+          title: 'Portugal',
+          destination: 'Lisbon, Portugal',
+          startDate: '2026-07-10',
+          endDate: '2026-07-17',
+          status: 'Completed',
+          estimatedBudget: 4000,
+          actualCost: 3800,
+          notes: ''
+        }
+      ];
+    }
+
+  get activeTrips(): Trip[] {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    return this.trips.filter(trip => {
+      if (!trip.endDate) return false;
 
       const end = new Date(`${trip.endDate}T00:00:00`);
       return end >= today;
@@ -171,6 +236,46 @@ export class TripsComponent {
     .sort((a, b) =>
       Date.parse(`${a.startDate}T00:00:00`) -
       Date.parse(`${b.startDate}T00:00:00`)
+    );
+  }
+
+  get nextUpcomingTrip(): Trip | null {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const upcomingTrips = this.trips
+      .filter(trip =>
+        trip.startDate &&
+        trip.status !== 'Canceled' &&
+        trip.status !== 'Completed' &&
+        new Date(`${trip.startDate}T00:00:00`) >= today
+      )
+      .sort((a, b) =>
+        a.startDate.localeCompare(b.startDate)
+      );
+
+    return upcomingTrips[0] ?? null;
+  }
+
+  get daysUntilNextUpcomingTrip(): number {
+    const trip = this.nextUpcomingTrip;
+
+    if (!trip) return 0;
+
+    const today = new Date();
+
+    const todayUtc = Date.UTC(
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate()
+    );
+
+    const startUtc = Date.parse(
+      `${trip.startDate}T00:00:00Z`
+    );
+
+    return Math.round(
+      (startUtc - todayUtc) / 86400000
     );
   }
 

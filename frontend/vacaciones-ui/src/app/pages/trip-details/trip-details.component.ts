@@ -377,20 +377,10 @@ export class TripDetailsComponent implements OnInit {
       next: (createdActivity) => {
         this.activities = [...this.activities, createdActivity];
 
-        this.newActivity = {
-          name: '',
-          activityDate: '',
-          location: '',
-          notes: ''
-        };
-
-        this.scrollToActivityForm();
+        this.resetActivityForm();
 
         this.message = 'Activity saved successfully!';
-      }, error: (err) => {
-        console.error('Error creating activity:', err);
-        this.message = 'Activity could not be saved.'
-      }
+      },
     });
   }
 
