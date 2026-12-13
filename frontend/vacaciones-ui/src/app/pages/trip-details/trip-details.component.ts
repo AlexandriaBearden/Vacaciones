@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, HostListener} from '@angular/core';
 import { CommonModule } from '@angular/common'
 import { FormsModule } from '@angular/forms';
 import {ActivatedRoute, Router, RouterModule} from '@angular/router';
@@ -43,6 +43,7 @@ export class TripDetailsComponent implements OnInit {
   savedPlaces: SavedPlace[] = [];
 
   activeTab: TripWorkspaceTab = 'overview';
+  openActivityMenuId: number | null = null;
 
   readonly workspaceTabs: ReadonlyArray<{
     id: TripWorkspaceTab;
@@ -63,10 +64,38 @@ export class TripDetailsComponent implements OnInit {
     }
   }
 
-
-
   setActiveTab(tab: TripWorkspaceTab): void {
+    this.closeActivityMenu();
     this.activeTab = tab;
+  }
+
+  trackByDay(index: number, day: ItineraryDay): string {
+    return day.date;
+  }
+
+  toggleActivityMenu(activityId?: number): void {
+    if (activityId === undefined) return;
+
+    this.openActivityMenuId =
+      this.openActivityMenuId === activityId
+        ? null
+        : activityId;
+  }
+
+  closeActivityMenu(): void {
+    this.openActivityMenuId = null;
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const target = event.target;
+
+    if (
+      target instanceof Element &&
+      !target.closest('.activity-actions')
+    ) {
+      this.closeActivityMenu();
+    }
   }
 
   bookingTypeOptions: string[] = [
