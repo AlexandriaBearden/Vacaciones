@@ -1,81 +1,51 @@
 # Vacaciones
 
-Modern travel planning application built to keep every part of a trip in one, thoughtful experience. 
-Vacaciones helps travelers manage itineraries, reservations, activities, budgets, and travel details. 
-Built with Spring Boot and Angular, Vacaciones demonstrates full-stack application architecture, authentication,
-RESTful APIs, and responsive UI design.
+Vacaciones is a full-stack travel planner built with Angular, Spring Boot, and MySQL. Travelers can plan a trip day by day, keep booking details alongside their plans, and see how much they have left to spend.
 
-## About
+> **V2 preview** · The screenshots below show the local development build with sample trips. The source on `main` is the original capstone version.
 
-Vacaciones was created to explore how software and limited AI usage could reduce the cognitive load of travel.
-Rather than focusing solely on booking flights or hotels, the application aims to bring together itineraries, reservations, 
-budgets, weather, maps, and contextual guidance into a single experience that provides useful, real-time context. 
+## From planning to travel day
 
-## Features
+Before departure, the dashboard highlights the next trip. Once a trip begins, it moves to the front and the Travel Companion shows today's stops, times, and neighborhoods. In this Tokyo example, the day starts at Tsukiji Outer Market and ends at Shibuya Sky.
 
-- User registration and login
-- Secure password authentication
-- Trip creation and management
-- Activities and reservations
-- Budget tracking
-- Interactive destination maps
-- Weather integration for destination planning
-- Integrated OpenAI for context-aware travel recommendations
-- Responsive Angular interface
-- RESTful API communication between front and backend
+![Dashboard showing day three in Tokyo and three scheduled stops](vacaciones-screens/dashboard.jpg)
 
-## Technology
+## Inside a trip
 
-### Frontend
+Select a screenshot to see the full page.
 
-- Angular
-- TypeScript
-- HTML
-- CSS
+| Trip overview | Daily itinerary |
+| --- | --- |
+| [![Japan trip summary with upcoming plans and seasonal tips](vacaciones-screens/overview.jpg)](vacaciones-screens/overview.jpg) | [![Eight-day itinerary with activities grouped by date](vacaciones-screens/itinerary.jpg)](vacaciones-screens/itinerary.jpg) |
+| **Reservations** | **Budget** |
+| [![Flights, hotel stays and experiences grouped by type](vacaciones-screens/reservations.jpg)](vacaciones-screens/reservations.jpg) | [![Trip budget with remaining funds and costs by category](vacaciones-screens/budget.jpg)](vacaciones-screens/budget.jpg) |
 
-### Backend
+<details>
+<summary>Saved places</summary>
 
-- Java
-- Spring Boot
-- Spring Data JPA
-- Hibernate
-### Database
+![Saved destinations and attractions for the Japan trip](vacaciones-screens/saved-places.jpg)
 
-- MySQL
+</details>
 
-### Other
+<details>
+<summary>Landing page, sign-in and registration</summary>
 
-- REST APIs
-- OpenAI API
-- OpenWeather API
-- Leaflet Maps
-- BCrypt Password Hashing
-- Git/GitHub
+![Vacaciones landing page featuring Copenhagen](vacaciones-screens/landing.jpg)
 
-## Future Improvements
+| Sign in | Create an account |
+| --- | --- |
+| ![Sign-in form beside a photo of the Amalfi Coast](vacaciones-screens/login.jpg) | ![Registration form with an optional travel profile](vacaciones-screens/register.jpg) |
 
-- Mobile-first companion experience
-- Shared trip collaboration
-- More personalized insights using information based on where the user is from in comparison to where they are going. 
+</details>
 
-## Screenshots
+## How it works
 
-### Landing Page
+The Angular client uses TypeScript and calls a Java Spring Boot REST API. Spring Data JPA and Hibernate persist trip data in MySQL.
 
-![Vacaciones Landing](vacaciones-screens/vacaciones-landing%20.png)
+The original capstone on `main` includes account registration, BCrypt password hashing, trip management, and integrations with Leaflet, OpenWeather, and OpenAI for maps, weather, and travel suggestions.
 
-### Login Page
+### V2 engineering changes
 
-![Vacaciones Login](vacaciones-screens/vacaciones-login.png)
-
-### Register Page
-
-![Vacaciones Register](vacaciones-screens/vacaciones-register.png)
-
-### Dashboard
-
-![Vacaciones Dashboard](vacaciones-screens/vacaciones-trip-dash.png)
-
-### Details 
-
-![Vacaciones Trip Details](vacaciones-screens/vacaciones-trip-details.png)
+- **Account boundaries** — Spring Security manages sessions and CSRF protection. The backend checks trip ownership before granting access to trip data.
+- **Budget calculations** — The backend uses Java `BigDecimal` for monetary amounts and tracks booking costs separately from payments to avoid counting the same expense twice.
+- **Database changes** — Flyway applies versioned migrations so existing databases can follow the same schema changes as new installations.
