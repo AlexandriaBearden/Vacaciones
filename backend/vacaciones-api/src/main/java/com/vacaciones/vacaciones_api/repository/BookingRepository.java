@@ -8,4 +8,5 @@ import java.util.List;
 
 public interface BookingRepository extends JpaRepository<Booking, Long> {
     List<Booking> findByTrip(Trip trip);
+    java.util.Optional<Booking> findByIdAndTrip_User_Username(Long id, String username);
 }

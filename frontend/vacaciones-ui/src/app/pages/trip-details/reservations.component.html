@@ -1,0 +1,182 @@
+<header>
+  <div>
+    <h2>Reservations</h2>
+    <p>All your travel arrangements, together.</p>
+  </div>
+  @if (bookings.length) {
+    <button class="primary" (click)="open()" [disabled]="busy">+ Add reservation</button>
+  }
+</header>
+@if (demo) { <small>Sample trip · Changes last until you leave this trip.</small> }
+@if (error && !editor.open) { <p role="alert">{{ error }}</p> }
+@if (!bookings.length) {
+  <section class="empty">
+    <svg viewBox="0 0 24 24"><path [attr.d]="categories[3].icon"/></svg>
+    <h3>Every adventure starts somewhere.</h3>
+    <p>Add flights, accommodation, experiences and other reservations to keep your travel details together.</p>
+    <button class="primary" (click)="open()">+ Add your first reservation</button>
+  </section>
+} @else {
+  <nav aria-label="Filter reservations">
+    <button [attr.aria-pressed]="!filter" (click)="filter = ''">All</button>
+    @for (group of groups; track group.name) {
+      <button [attr.aria-pressed]="filter === group.name" (click)="filter = group.name">{{ group.title }}</button>
+    }
+  </nav>
+  @for (group of groups; track group.name) {
+    @if (!filter || filter === group.name) {
+      <h3>
+        <svg viewBox="0 0 24 24"><path [attr.d]="group.icon"/></svg>
+        {{ group.title }}
+        <small>{{ group.items.length }} {{ group.items.length === 1 ? 'reservation' : 'reservations' }}</small>
+      </h3>
+      <section>
+        @for (b of group.items; track b.id) {
+          <article>
+            <div class="row">
+              <strong>{{ b.provider }} @if (b.reference) { · {{ b.reference }} }</strong>
+              <span class="status" [class.pending]="b.status === 'Pending'" [class.cancelled]="b.status === 'Cancelled'">
+                {{ b.status || 'Confirmed' }}
+              </span>
+              <div class="options">
+                <button [attr.aria-expanded]="menu === b" [attr.aria-label]="'Actions for ' + b.provider"
+                        (click)="menu = menu === b ? undefined : b" [disabled]="busy">•••</button>
+                @if (menu === b) {
+                  <div class="popup">
+                    <button (click)="open(b)">Edit</button>
+                    <button (click)="remove(b)">Delete</button>
+                  </div>
+                }
+              </div>
+            </div>
+            @if ((group.name === 'Flight' || group.name === 'Transportation') && b.origin) {
+              <div class="journey">
+                <div>{{ b.origin }}<p>{{ airports[b.origin] }}</p></div>
+                <div class="route"><svg viewBox="0 0 24 24"><path [attr.d]="group.icon"/></svg></div>
+                <div>{{ b.destination }}<p>{{ airports[b.destination || ''] }}</p></div>
+              </div>
+            } @else {
+              <p>{{ b.destination }}
+                @if (b.quantity) {
+                  {{ b.destination ? '·' : '' }} {{ b.quantity }}
+                  {{ group.name === 'Experience' ? 'ticket' : 'guest' }}{{ b.quantity === 1 ? '' : 's' }}
+                }
+              </p>
+            }
+            @if (group.name === 'Accommodation' && b.endDate) {
+              <div class="journey">
+                <div><small>Check-in</small>{{ b.bookingDate | date:'MMM d':'UTC' }}<p>{{ time(b.startTime) }}</p></div>
+                <small>{{ nights(b) }} {{ nights(b) === 1 ? 'night' : 'nights' }}</small>
+                <div><small>Check-out</small>{{ b.endDate | date:'MMM d':'UTC' }}<p>{{ time(b.endTime) }}</p></div>
+              </div>
+            }
+            <div class="row foot">
+              <p *ngIf="group.name !== 'Accommodation' || !b.endDate">{{ b.bookingDate | date:'MMM d, y':'UTC' }} {{ time(b.startTime) }}</p>
+              <button [attr.aria-expanded]="expanded === b" (click)="expanded = expanded === b ? undefined : b">
+                {{ expanded === b ? 'Hide details −' : 'View details ›' }}
+              </button>
+            </div>
+            @if (expanded === b) {
+              <div class="details">
+                @if (b.endDate) { <p>Ends {{ b.endDate | date:'MMM d, y':'UTC' }} {{ time(b.endTime) }}</p> }
+                <p>Confirmation · {{ b.confirmationNumber || 'Not provided' }}</p>
+                @if (b.cost != null) { <p>{{ b.paid ? 'Paid' : 'Cost' }} · {{ b.cost | currency:(b.currency || 'USD'):'code' }}</p> }
+                @if (b.bookingLink) { <a [href]="b.bookingLink" target="_blank" rel="noopener noreferrer">Open booking ↗</a> }
+                @if (b.notes) { <p>{{ b.notes }}</p> }
+                <button (click)="open(b)" [disabled]="busy">Edit reservation</button>
+              </div>
+            }
+          </article>
+        }
+      </section>
+    }
+  }
+}
+<dialog #editor aria-labelledby="reservation-title" (cancel)="busy && $event.preventDefault()" (close)="error = ''">
+  <header>
+    <div>
+      <h2 id="reservation-title">{{ draft.id ? 'Edit' : 'Add' }} reservation</h2>
+      <p>Keep your travel arrangements organized.</p>
+    </div>
+    <button aria-label="Close" (click)="editor.close()" [disabled]="busy">×</button>
+  </header>
+  <form ngNativeValidate (ngSubmit)="save()">
+    <fieldset [disabled]="busy">
+      <legend>Reservation type</legend>
+      <div class="types">
+        @for (type of categories; track type.name) {
+          <button type="button" [attr.aria-pressed]="category === type" (click)="choose(type.name)">
+            <svg viewBox="0 0 24 24"><path [attr.d]="type.icon"/></svg>{{ type.name }}
+          </button>
+        }
+      </div>
+    </fieldset>
+    <fieldset [disabled]="busy">
+      <legend>Reservation details</legend>
+      <div class="fields">
+        <label>{{ category.provider }}
+          <input required name="provider" [(ngModel)]="draft.provider" [placeholder]="category.provider" maxlength="255">
+        </label>
+        @if (route) {
+          <label>{{ category.name === 'Flight' ? 'Flight number' : 'Service number' }}
+            <input name="reference" [(ngModel)]="draft.reference" placeholder="e.g. DL 167">
+          </label>
+          <label>Departure {{ category.name === 'Flight' ? 'airport' : 'point' }}
+            <input required name="origin" [(ngModel)]="draft.origin" placeholder="Station, airport or city">
+          </label>
+          <label>Arrival {{ category.name === 'Flight' ? 'airport' : 'point' }}
+            <input required name="destination" [(ngModel)]="draft.destination" placeholder="Station, airport or city">
+          </label>
+        } @else {
+          <label>Location<input name="location" [(ngModel)]="draft.destination" placeholder="Address or city"></label>
+        }
+        <label>{{ stay ? 'Check-in date' : route ? 'Departure date' : 'Date' }}
+          <input required type="date" name="date" [min]="trip.startDate" [max]="trip.endDate" [(ngModel)]="draft.bookingDate">
+        </label>
+        <label>{{ stay ? 'Check-in time' : route ? 'Departure time' : 'Time' }}
+          <input type="time" name="time" [(ngModel)]="draft.startTime">
+        </label>
+        @if (route || stay) {
+          <label>{{ stay ? 'Check-out date' : 'Arrival date' }}
+            <input required type="date" name="endDate" [min]="draft.bookingDate || trip.startDate" [max]="trip.endDate" [(ngModel)]="draft.endDate">
+          </label>
+          <label>{{ stay ? 'Check-out time' : 'Arrival time' }}
+            <input type="time" name="endTime" [(ngModel)]="draft.endTime">
+          </label>
+        }
+        @if (!route && category.name !== 'Other') {
+          <label>{{ category.name === 'Experience' ? 'Tickets' : 'Guests' }}
+            <input type="number" min="1" name="quantity" [(ngModel)]="draft.quantity">
+          </label>
+        }
+      </div>
+    </fieldset>
+    <fieldset [disabled]="busy">
+      <legend>Booking information</legend>
+      <div class="fields">
+        <label>Confirmation number<input name="confirmation" [(ngModel)]="draft.confirmationNumber" placeholder="Optional"></label>
+        <label>Status<select name="status" [(ngModel)]="draft.status">
+          <option>Confirmed</option><option>Pending</option><option>Cancelled</option>
+        </select></label>
+        <label>Reservation cost<input type="number" min="0" step="0.01" name="cost" [required]="!!draft.paid" [(ngModel)]="draft.cost" placeholder="0.00"></label>
+        <label>Currency<select name="currency" [(ngModel)]="draft.currency">
+          @for (code of ['USD','EUR','GBP','JPY','CAD','AUD','DKK','MXN']; track code) { <option>{{ code }}</option> }
+        </select></label>
+        <label>Payment<select name="paid" [(ngModel)]="draft.paid">
+          <option [ngValue]="false">Unpaid</option><option [ngValue]="true">Paid</option>
+        </select></label>
+        <label class="wide">Booking link (optional)
+          <input type="url" pattern="https?://.+" maxlength="2048" name="link" [(ngModel)]="draft.bookingLink" placeholder="https://">
+        </label>
+        <label class="wide">Additional notes (optional)
+          <textarea rows="3" name="notes" [(ngModel)]="draft.notes" placeholder="Anything you’d like to remember…"></textarea>
+        </label>
+      </div>
+    </fieldset>
+    @if (error) { <p role="alert">{{ error }}</p> }
+    <footer>
+      <button type="button" (click)="editor.close()" [disabled]="busy">Cancel</button>
+      <button class="primary" [disabled]="busy">{{ busy ? 'Saving…' : 'Save reservation' }}</button>
+    </footer>
+  </form>
+</dialog>

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TripService, RegisterRequest } from "../../services/trip.service";
@@ -9,9 +9,15 @@ import { TripService, RegisterRequest } from "../../services/trip.service";
   standalone: true,
   imports: [ FormsModule, RouterLink ],
   templateUrl: './register.component.html',
-  styleUrl: './register.component.css'
+  styleUrls: ['../login/login.component.css', './register.component.css']
 })
-export class RegisterComponent {
+export class RegisterComponent implements OnInit {
+  ngOnInit(): void {
+    window.scrollTo(0, 0);
+  }
+
+
+  showPassword = false;
 
   user: RegisterRequest = {
     username: '',
@@ -71,10 +77,10 @@ export class RegisterComponent {
       next: () => {
         this.message = 'Account created successfully!';
         this.isLoading = false;
-        void this.router.navigateByUrl('/');
+        void this.router.navigateByUrl('/login');
       },
-      error: () => {
-        this.message = 'Unable to create account.';
+      error: err => {
+        this.message = err.error?.message || 'Unable to create account.';
         this.isLoading = false;
       }
       });

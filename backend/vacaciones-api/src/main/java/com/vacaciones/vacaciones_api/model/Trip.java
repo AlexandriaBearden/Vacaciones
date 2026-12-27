@@ -1,17 +1,24 @@
 package com.vacaciones.vacaciones_api.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import java.math.BigDecimal;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
+@org.hibernate.annotations.DynamicUpdate
 public class Trip {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.READ_ONLY)
     private Long id;
+
+    @jakarta.persistence.Version
+    private long version;
+    public long getVersion() { return version; }
 
     private String title;
     private String destination;
@@ -21,17 +28,21 @@ public class Trip {
 
     private String status;
 
-    private Double estimatedBudget;
-    private Double actualCost;
+    @Column(precision = 15, scale = 2)
+    private BigDecimal estimatedBudget;
+    @Column(precision = 15, scale = 2)
+    private BigDecimal actualCost;
 
     @ManyToOne
     @JoinColumn(name = "user_id")
     @JsonIgnore
     private User user;
 
+    @JsonIgnore
     @OneToMany(mappedBy = "trip", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Activity> activities = new ArrayList<>();
 
+    @JsonIgnore
     @OneToMany(mappedBy = "trip", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Booking> bookings = new ArrayList<>();
 
@@ -86,19 +97,19 @@ public class Trip {
         this.status = status;
     }
 
-    public Double getEstimatedBudget(){
+    public BigDecimal getEstimatedBudget(){
         return estimatedBudget;
     }
 
-    public void setEstimatedBudget(Double estimatedBudget){
+    public void setEstimatedBudget(BigDecimal estimatedBudget){
         this.estimatedBudget = estimatedBudget;
     }
 
-    public Double getActualCost(){
+    public BigDecimal getActualCost(){
         return actualCost;
     }
 
-    public void setActualCost(Double actualCost){
+    public void setActualCost(BigDecimal actualCost){
         this.actualCost = actualCost;
     }
 

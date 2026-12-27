@@ -1,0 +1,23 @@
+.dashboard-stats {
+  display:grid; grid-template-columns:repeat(3,1fr);
+  padding:22px 0; border-block:var(--line);
+}
+.stat-card { display:grid; grid-template-columns:auto auto; justify-content:center; align-items:center; gap:6px 16px }
+.stat-card + .stat-card { border-left:var(--line) }
+.stat-card h3 { grid-column:2 }
+.stat-icon svg,.assistant-icon svg { width:26px; height:26px; stroke-width:1.3 }
+.travel-assistant,.form-panel,.profile-card { padding:clamp(16px,2vw,24px) }
+.travel-assistant { background:transparent; gap:22px }
+.assistant-icon { background:var(--blush); display:grid; place-items:center; width:46px; height:46px; flex:none; border-radius:50% }
+.assistant-content { border-left:var(--line); padding-left:22px }
+.assistant-content h3 { font:500 clamp(22px,2.3vw,30px)/1.2 var(--heading-font); margin:8px 0 }
+.assistant-description { color:inherit }
+.assistant-link { text-decoration:underline; text-underline-offset:4px; font-weight:500 }
+@media(max-width:640px) {
+  .stat-card { grid-template-columns:1fr; text-align:center; align-content:start }
+  .stat-icon { display:none }
+  .stat-card h3 { grid-column:1; font-size:10px; letter-spacing:.08em }
+  .travel-assistant { gap:10px }
+  .assistant-icon { width:32px; height:32px }
+  .assistant-content { border:0; padding:0 }
+}

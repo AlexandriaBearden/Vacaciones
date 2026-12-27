@@ -1,253 +1,75 @@
-.register-shell {
-  height: 100vh;
-  overflow: hidden;
-  display: grid;
-  grid-template-columns: 40% 60%;
-  background: #f5f6f7;
-  font-family: 'Montserrat', Arial, sans-serif;
-}
-
-.register-visual {
-  height: 100vh;
-  background:
-    linear-gradient(
-      rgba(0, 0, 0, 0.20),
-      rgba(0, 0, 0, 0.20)
-    ),
-    url("/assets/vacaciones-login.jpg");
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-}
-
-.register-panel {
+figure {
   position: relative;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background: #f8f8f8;
-  padding: 32px 72px;
-  overflow: hidden;
-}
-
-.register-card {
-  width: 100%;
-  max-width: 540px;
-  max-height: calc(100vh - 64px);
-  background: #ffffff;
-  padding: 40px 28px;
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.06);
-  box-sizing: border-box;
-  text-align: center;
-}
-
-.register-card h1 {
   margin: 0;
-  text-align: center;
-  font-family: 'Playfair Display', Georgia, serif;
-  font-style: italic;
-  font-weight: 600;
-  font-size: 2.5rem;
-  line-height: 1;
-  color: #1c1f24;
+  background: #faf9f7;
 }
-
-.accent-line {
-  width: 60px;
-  height: 1px;
-  background: #f3d8d3;
-  margin: 18px auto;
+img {
+  position: absolute;
+  inset: 12px;
+  width: calc(100% - 24px);
+  height: calc(100% - 68px);
+  object-fit: cover;
+  border-radius: 20px;
 }
-
-.subtitle {
-  text-align: center;
-  margin: 0 0 26px;
-  color: #4f5a63;
-  font-size: 0.76rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+figcaption {
+  position: absolute;
+  bottom: 18px;
+  left: 22px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #252321;
 }
-
-.form-grid {
+.panel { gap: 20px; padding: clamp(20px, 2.4vw, 36px) }
+.pair {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px 20px;
-  text-align: left;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 12px;
 }
-
-.form-group.full-width {
-  grid-column: 1 / -1;
-}
-
-.form-group label {
-  display: block;
-  margin-bottom: 6px;
-  color: #1c1f24;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-}
-
-.form-group input {
-  display: block;
-  width: 100%;
-  height: 42px;
-  padding: 0 16px;
-  border: 1px solid #cfd4d8;
-  background: #ffffff;
-  color: #1c1f24;
-  font-family: 'Montserrat', Arial, sans-serif;
-  font-size: 1rem;
-  box-sizing: border-box;
-}
-
-.form-group input:focus {
-  outline: none;
-  border-color: #111214;
-}
-
-button {
-  display: block;
-  width: 100%;
-  height: 44px;
-  margin-top: 24px;
-  padding: 0 16px;
+.pair > div, fieldset { min-width: 0 }
+fieldset {
+  margin: 22px 0;
+  padding: 0;
   border: none;
-  background: #111214;
-  color: #ffffff;
-  font-family: 'Montserrat', Arial, sans-serif;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  cursor: pointer;
+  border-top: 1px solid #e5e7e9;
+}
+legend { float: left; width: 100%; padding: 16px 0 2px }
+legend + .pair { clear: both }
+h1 { font-size: clamp(30px, 3.65vw, 44px) }
+label { margin-top: 12px }
+input:not([type=checkbox]) { padding: 12px }
+@media (max-width: 740px) {
+  figure { min-height: 0 }
+  img { inset: 8px; width: calc(100% - 16px); height: calc(100% - 48px); border-radius: 14px }
+  figcaption { bottom: 10px; left: 16px; font-size: 13px }
 }
 
-button:hover {
-  background: #2b2b31;
+@media (max-height: 850px), (max-width: 740px) {
+  .panel { padding-block: min(2dvh, 18px); gap: 8px }
+  h1 { font-size: clamp(26px, 4.3dvh, 36px); margin: 5px 0 }
+  fieldset { margin: 12px 0 }
+  legend { padding: 8px 0 0 }
+  input:not([type=checkbox]) { padding: 8px 10px }
+  label[for] { margin: 8px 0 3px }
 }
-
-button:disabled {
-  background: #8a9298;
-  cursor: not-allowed;
+@media (max-width: 579px) {
+  .login-shell { grid-template-rows: clamp(86px, 100dvh - 570px, 27dvh) 1fr }
+  img { height: calc(100% - 16px) }
+  figcaption { bottom: 16px; padding: 3px 8px; background: #fffef5ee; border-radius: 6px }
 }
-
-.login-link {
-  display: block;
-  margin-top: 20px;
-  color: #6d818b;
-  font-size: 1rem;
-  font-weight: 500;
-  letter-spacing: 0.11em;
-  text-decoration: none;
-  text-transform: uppercase;
-  transition: opacity 0.2s ease;
+@media (max-width: 579px) and (max-height: 690px) {
+  .login-shell { grid-template-rows: clamp(84px, 100dvh - 465px, 27dvh) 1fr }
+  .intro, footer { display: none }
+  .panel { padding-block: 6px; gap: 4px }
+  .brand { font-size: 23px }
+  fieldset { margin: 6px 0 }
+  legend { padding-top: 4px }
+  label[for] { margin-top: 4px }
 }
-
-.login-link:hover {
-  opacity: 0.65;
-}
-
-.message {
-  margin-top: 16px;
-  text-align: center;
-  color: #7b3f2f;
-  font-size: 0.85rem;
-}
-
-.message:empty {
-  display: none;
-}
-
-@media (max-width: 1000px) {
-  .register-shell {
-    height: 100vh;
-    grid-template-columns: 1fr;
-    overflow: hidden;
-  }
-
-  .register-visual {
-    display: none;
-  }
-
-  .register-panel {
-    height: 100vh;
-    padding: 24px;
-    overflow: hidden;
-  }
-
-  .register-card {
-    max-width: 620px;
-    max-height: calc(100vh - 48px);
-    padding: 30px 32px;
-  }
-
-  .register-card h1 {
-    font-size: 2.6rem;
-  }
-
-  .accent-line {
-    margin: 14px auto;
-  }
-
-  .subtitle {
-    margin-bottom: 20px;
-    font-size: 0.7rem;
-  }
-
-  .form-grid {
-    gap: 13px 18px;
-  }
-
-  .form-group label {
-    margin-bottom: 5px;
-    font-size: 0.66rem;
-  }
-
-  .form-group input {
-    height: 38px;
-  }
-
-  button {
-    height: 42px;
-    margin-top: 18px;
-  }
-
-  .login-link {
-    margin-top: 14px;
-    font-size: 0.68rem;
-  }
-
-  .message {
-    margin-top: 12px;
-  }
-}
-
-@media (max-width: 620px) {
-  .register-panel {
-    padding: 18px;
-  }
-
-  .register-card {
-    padding: 24px 22px;
-  }
-
-  .register-card h1 {
-    font-size: 2.3rem;
-  }
-
-  .form-grid {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
-  .form-group.full-width {
-    grid-column: auto;
-  }
-
-  .subtitle,
-  .login-link {
-    letter-spacing: 0.08em;
-  }
+@media (max-height: 610px) {
+  .intro, footer { display: none }
+  .panel { padding-block: 8px; gap: 3px }
+  fieldset { margin: 8px 0 }
+  legend { padding-top: 4px }
+  label[for] { margin-top: 5px }
 }

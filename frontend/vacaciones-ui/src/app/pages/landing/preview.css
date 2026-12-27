@@ -1,0 +1,38 @@
+.preview { text-align: center; background: #fbf6f4; box-shadow: 0 0 0 100vmax #fbf6f4; clip-path: inset(0 -100vmax) }
+.preview nav { justify-content: center; margin: 24px auto 18px }
+.preview nav button { padding: 10px; border-bottom: 3px solid transparent; font-weight: 500 }
+.preview [aria-pressed=true] { border-color: #df7177 }
+.window {
+  background: white; text-align: left; max-width: 1080px; margin: auto; border: var(--line); border-radius: 18px;
+  box-shadow: 0 12px 35px #46262414; overflow: hidden; font-size: 14px;
+}
+.row { display: flex; align-items: center; gap: 9px }
+.screen { display: grid; grid-template-columns: 20% 80% }
+aside { padding: 22px 12px; border-right: var(--line) }
+aside > * { display: block; padding: 10px }
+aside b { background: #fae5e3; border-radius: 8px }
+aside .brand { font-size: 21px; margin-bottom: 18px }
+.trip { padding: 16px }
+.trip h3 { font-size: 36px }
+.photo {
+  display: flex; flex-direction: column; justify-content: end; gap: 6px;
+  background: linear-gradient(25deg,#170f1ada,transparent 68%), url('/assets/japan-overview.jpg') center 40%/cover;
+  height: clamp(145px, 16vw, 195px); padding: 20px; color: white; border-radius: 10px;
+}
+.photo p { color: inherit }
+.metrics, .split { display: grid; grid-template-columns: repeat(4, 1fr); text-align: center }
+.metrics { padding: 18px 0; font-size: 10px; text-transform: uppercase; letter-spacing: .13em; border-bottom: var(--line) }
+.metrics strong { display: block; font: 500 25px var(--heading-font); letter-spacing: normal; margin-bottom: 5px }
+.metrics span + span { border-left: var(--line) }
+.split { text-align: left; grid-template-columns: 1.15fr 1fr; gap: 14px; margin-top: 14px }
+.trip article { padding: 12px 4px }
+.split button { border: var(--line); border-radius: 8px; padding: 8px; margin-top: 8px }
+h4 { font-size: 20px; margin-bottom: 10px }
+.row { width: 100%; text-align: left; padding: 7px 0; border-top: var(--line); font-size: 13px }
+.row span { flex: 1 }
+.row b { display: block; font-size: 14px }
+.row svg { width: 32px; height: 32px; padding: 6px }
+ul { padding-left: 18px }
+li { margin-bottom: 9px }
+li::marker { color: var(--rose) }
+progress { width: 100%; accent-color: var(--rose); margin: 10px 0 }

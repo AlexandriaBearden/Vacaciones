@@ -1,0 +1,30 @@
+  <section class="carousel" aria-label="Travel destinations" aria-roledescription="carousel">
+    <div class="slides">
+      @for (slide of slides; track slide.photo; let i = $index) {
+        <figure [class.current]="active === i" [attr.aria-hidden]="active !== i">
+          <img [src]="'assets/' + slide.photo + '.jpg'" alt="">
+          <figcaption>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/>
+              <circle cx="12" cy="10" r="3"/>
+            </svg>
+            {{ slide.location }}
+          </figcaption>
+        </figure>
+      }
+    </div>
+    <div class="controls">
+      @for (slide of slides; track slide.photo; let i = $index) {
+        <button type="button" [attr.aria-label]="'Show ' + slide.location"
+                [attr.aria-pressed]="active === i" (click)="selectSlide(i)">
+          <span></span>
+        </button>
+      }
+      <button class="playback" type="button" (click)="togglePlayback()"
+              [attr.aria-label]="paused ? 'Play slideshow' : 'Pause slideshow'">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path [attr.d]="paused ? 'M7 4L20 12L7 20Z' : 'M8 5V19M16 5V19'"/>
+        </svg>
+      </button>
+    </div>
+  </section>

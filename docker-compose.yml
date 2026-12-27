@@ -2,15 +2,18 @@ services:
   mysql:
     image: mysql:8
     environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: vacaciones
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
-      MYSQL_USER: vacaciones_app
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
+      MYSQL_USER: vacaciones_migrate
+      MYSQL_PASSWORD: ${FLYWAY_PASSWORD:?Set FLYWAY_PASSWORD}
+      APP_PASSWORD: ${APP_PASSWORD:?Set APP_PASSWORD}
+    volumes:
+      - ./database/init.sh:/docker-entrypoint-initdb.d/10-runtime.sh:ro
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
       interval: 5s
-      timeout: 5s
-      retries: 24
+      timeout: 3s
+      retries: 30
 
   backend:
     build: ./backend/vacaciones-api
@@ -19,7 +22,9 @@ services:
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/vacaciones
       SPRING_DATASOURCE_USERNAME: vacaciones_app
-      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
+      SPRING_DATASOURCE_PASSWORD: ${APP_PASSWORD:?Set APP_PASSWORD}
+      FLYWAY_USER: vacaciones_migrate
+      FLYWAY_PASSWORD: ${FLYWAY_PASSWORD:?Set FLYWAY_PASSWORD}
     depends_on:
       mysql:
         condition: service_healthy

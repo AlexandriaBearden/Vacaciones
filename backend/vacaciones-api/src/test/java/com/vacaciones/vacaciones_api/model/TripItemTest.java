@@ -19,9 +19,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
      void bookingShouldStoreBookingCost() {
          Booking booking = new Booking();
 
-         booking.setCost(250.00);
+         booking.setCost(new java.math.BigDecimal("250.00"));
 
-         assertEquals(booking.getCost(), 250.00);
+         assertEquals(booking.getCost(), new java.math.BigDecimal("250.00"));
      }
 
 }

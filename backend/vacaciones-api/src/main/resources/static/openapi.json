@@ -1,0 +1,1980 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Vacaciones",
+    "version": "2.0",
+    "description": "Keep the session cookie. Get a fresh CSRF token before writes, including login. Send version on edits and reload on conflict. Budget and manual expense amounts are USD."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080"
+    }
+  ],
+  "paths": {
+    "/api/auth/csrf": {
+      "get": {
+        "summary": "Get CSRF token",
+        "tags": [
+          "auth"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Token"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid input, 401 signed out, 403 invalid CSRF token, 404 unavailable, 409 stale or conflicting write."
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "summary": "Current profile",
+        "tags": [
+          "auth"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid input, 401 signed out, 403 invalid CSRF token, 404 unavailable, 409 stale or conflicting write."
+          }
+        }
+      }
+    },
+    "/api/auth/users/{id}": {
+      "put": {
+        "summary": "Edit profile",
+        "tags": [
+          "auth"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid input, 401 signed out, 403 invalid CSRF token, 404 unavailable, 409 stale or conflicting write."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "path"
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Profile"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "summary": "Register",
+        "tags": [
+          "auth"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid input, 401 signed out, 403 invalid CSRF token, 404 unavailable, 409 stale or conflicting write."
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Registration"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "summary": "Login",
+        "tags": [
+          "auth"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid input, 401 signed out, 403 invalid CSRF token, 404 unavailable, 409 stale or conflicting write."
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Credentials"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "summary": "Logout",
+        "tags": [
+          "auth"
+        ],
+        "responses": {
+          "204": {
+            "description": "Saved"
+          },
+          "default": {
+            "description": "400 invalid input, 401 signed out, 403 invalid CSRF token, 404 unavailable, 409 stale or conflicting write."
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/auth/password": {
+      "post": {
+        "summary": "Password",
+        "tags": [
+          "auth"
+        ],
+        "responses": {
+          "204": {
+            "description": "Saved"
+          },
+          "default": {
+            "description": "400 invalid input, 401 signed out, 403 invalid CSRF token, 404 unavailable, 409 stale or conflicting write."
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Password"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/reset": {
+      "post": {
+        "summary": "Reset",
+        "tags": [
+          "auth"
+        ],
+        "responses": {
+          "204": {
+            "description": "Saved"
+          },
+          "default": {
+            "description": "400 invalid input, 401 signed out, 403 invalid CSRF token, 404 unavailable, 409 stale or conflicting write."
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reset"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/recovery-code": {
+      "post": {
+        "summary": "Recovery-code",
+        "tags": [
+          "auth"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Code"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid input, 401 signed out, 403 invalid CSRF token, 404 unavailable, 409 stale or conflicting write."
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Confirm"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/delete": {
+      "post": {
+        "summary": "Delete",
+        "tags": [
+          "auth"
+        ],
+        "responses": {
+          "204": {
+            "description": "Saved"
+          },
+          "default": {
+            "description": "400 invalid input, 401 signed out, 403 invalid CSRF token, 404 unavailable, 409 stale or conflicting write."
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Confirm"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/trips/user/{userId}": {
+      "get": {
+        "summary": "List Trip records",
+        "tags": [
+          "trips"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TripView"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid input, 401 signed out, 403 invalid CSRF token, 404 unavailable, 409 stale or conflicting write."
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "path"
+          }
+        ]
+      },
+      "post": {
+        "summary": "Create Trip",
+        "tags": [
+          "trips"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid input, 401 signed out, 403 invalid CSRF token, 404 unavailable, 409 stale or conflicting write."
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "path"
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TripInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/trips/{id}": {
+      "put": {
+        "summary": "Update Trip",
+        "tags": [
+          "trips"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid input, 401 signed out, 403 invalid CSRF token, 404 unavailable, 409 stale or conflicting write."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "path"
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TripInput"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete Trip",
+        "tags": [
+          "trips"
+        ],
+        "responses": {
+          "204": {
+            "description": "Saved"
+          },
+          "default": {
+            "description": "400 invalid input, 401 signed out, 403 invalid CSRF token, 404 unavailable, 409 stale or conflicting write."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "path"
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "get": {
+        "summary": "Read trip",
+        "tags": [
+          "trips"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid input, 401 signed out, 403 invalid CSRF token, 404 unavailable, 409 stale or conflicting write."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "path"
+          }
+        ]
+      }
+    },
+    "/api/trips/{tripId}/bookings": {
+      "get": {
+        "summary": "List Booking records",
+        "tags": [
+          "trips"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BookingView"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid input, 401 signed out, 403 invalid CSRF token, 404 unavailable, 409 stale or conflicting write."
+          }
+        },
+        "parameters": [
+          {
+            "name": "tripId",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "path"
+          }
+        ]
+      },
+      "post": {
+        "summary": "Create Booking",
+        "tags": [
+          "trips"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid input, 401 signed out, 403 invalid CSRF token, 404 unavailable, 409 stale or conflicting write."
+          }
+        },
+        "parameters": [
+          {
+            "name": "tripId",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "path"
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/bookings/{id}": {
+      "put": {
+        "summary": "Update Booking",
+        "tags": [
+          "bookings"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid input, 401 signed out, 403 invalid CSRF token, 404 unavailable, 409 stale or conflicting write."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "path"
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingInput"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete Booking",
+        "tags": [
+          "bookings"
+        ],
+        "responses": {
+          "204": {
+            "description": "Saved"
+          },
+          "default": {
+            "description": "400 invalid input, 401 signed out, 403 invalid CSRF token, 404 unavailable, 409 stale or conflicting write."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "path"
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/trips/{tripId}/activities": {
+      "get": {
+        "summary": "List Activity records",
+        "tags": [
+          "trips"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ActivityView"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid input, 401 signed out, 403 invalid CSRF token, 404 unavailable, 409 stale or conflicting write."
+          }
+        },
+        "parameters": [
+          {
+            "name": "tripId",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "path"
+          }
+        ]
+      },
+      "post": {
+        "summary": "Create Activity",
+        "tags": [
+          "trips"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivityView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid input, 401 signed out, 403 invalid CSRF token, 404 unavailable, 409 stale or conflicting write."
+          }
+        },
+        "parameters": [
+          {
+            "name": "tripId",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "path"
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActivityInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/activities/{id}": {
+      "put": {
+        "summary": "Update Activity",
+        "tags": [
+          "activities"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivityView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid input, 401 signed out, 403 invalid CSRF token, 404 unavailable, 409 stale or conflicting write."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "path"
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActivityInput"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete Activity",
+        "tags": [
+          "activities"
+        ],
+        "responses": {
+          "204": {
+            "description": "Saved"
+          },
+          "default": {
+            "description": "400 invalid input, 401 signed out, 403 invalid CSRF token, 404 unavailable, 409 stale or conflicting write."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "path"
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/trips/{tripId}/expenses": {
+      "get": {
+        "summary": "List Expense records",
+        "tags": [
+          "trips"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ExpenseView"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid input, 401 signed out, 403 invalid CSRF token, 404 unavailable, 409 stale or conflicting write."
+          }
+        },
+        "parameters": [
+          {
+            "name": "tripId",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "path"
+          }
+        ]
+      },
+      "post": {
+        "summary": "Create Expense",
+        "tags": [
+          "trips"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid input, 401 signed out, 403 invalid CSRF token, 404 unavailable, 409 stale or conflicting write."
+          }
+        },
+        "parameters": [
+          {
+            "name": "tripId",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "path"
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpenseInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/trips/{tripId}/expenses/{id}": {
+      "put": {
+        "summary": "Update Expense",
+        "tags": [
+          "trips"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid input, 401 signed out, 403 invalid CSRF token, 404 unavailable, 409 stale or conflicting write."
+          }
+        },
+        "parameters": [
+          {
+            "name": "tripId",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "path"
+          },
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "path"
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpenseInput"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete Expense",
+        "tags": [
+          "trips"
+        ],
+        "responses": {
+          "204": {
+            "description": "Saved"
+          },
+          "default": {
+            "description": "400 invalid input, 401 signed out, 403 invalid CSRF token, 404 unavailable, 409 stale or conflicting write."
+          }
+        },
+        "parameters": [
+          {
+            "name": "tripId",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "path"
+          },
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "path"
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/trips/{tripId}/places": {
+      "get": {
+        "summary": "List SavedPlace records",
+        "tags": [
+          "trips"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SavedPlaceView"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid input, 401 signed out, 403 invalid CSRF token, 404 unavailable, 409 stale or conflicting write."
+          }
+        },
+        "parameters": [
+          {
+            "name": "tripId",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "path"
+          }
+        ]
+      },
+      "post": {
+        "summary": "Create SavedPlace",
+        "tags": [
+          "trips"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedPlaceView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid input, 401 signed out, 403 invalid CSRF token, 404 unavailable, 409 stale or conflicting write."
+          }
+        },
+        "parameters": [
+          {
+            "name": "tripId",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "path"
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/trips/{tripId}/places/{id}": {
+      "put": {
+        "summary": "Update SavedPlace",
+        "tags": [
+          "trips"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedPlaceView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid input, 401 signed out, 403 invalid CSRF token, 404 unavailable, 409 stale or conflicting write."
+          }
+        },
+        "parameters": [
+          {
+            "name": "tripId",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "path"
+          },
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "path"
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceInput"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete SavedPlace",
+        "tags": [
+          "trips"
+        ],
+        "responses": {
+          "204": {
+            "description": "Saved"
+          },
+          "default": {
+            "description": "400 invalid input, 401 signed out, 403 invalid CSRF token, 404 unavailable, 409 stale or conflicting write."
+          }
+        },
+        "parameters": [
+          {
+            "name": "tripId",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "path"
+          },
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "path"
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/trips/{id}/budget": {
+      "put": {
+        "summary": "Update budget",
+        "tags": [
+          "trips"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid input, 401 signed out, 403 invalid CSRF token, 404 unavailable, 409 stale or conflicting write."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "path"
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BudgetInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/trips/{tripId}/places/{id}/activity": {
+      "post": {
+        "summary": "Schedule saved place",
+        "tags": [
+          "trips"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivityView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid input, 401 signed out, 403 invalid CSRF token, 404 unavailable, 409 stale or conflicting write."
+          }
+        },
+        "parameters": [
+          {
+            "name": "tripId",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "path"
+          },
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "in": "path"
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActivityInput"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "session": []
+    }
+  ],
+  "components": {
+    "schemas": {
+      "TripInput": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "description": "Pass the current revision when editing to detect conflicts."
+          },
+          "title": {
+            "type": "string"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "type": "string"
+          },
+          "estimatedBudget": {
+            "type": "number"
+          },
+          "actualCost": {
+            "type": "number"
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "destination",
+          "startDate",
+          "endDate"
+        ]
+      },
+      "ActivityInput": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "description": "Pass the current revision when editing to detect conflicts."
+          },
+          "startTime": {
+            "type": "string"
+          },
+          "endTime": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "activityDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "location": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "activityDate"
+        ]
+      },
+      "BookingInput": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "description": "Pass the current revision when editing to detect conflicts."
+          },
+          "type": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "bookingDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "confirmationNumber": {
+            "type": "string"
+          },
+          "cost": {
+            "type": "number"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "origin": {
+            "type": "string"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "startTime": {
+            "type": "string"
+          },
+          "endTime": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "bookingLink": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "paid": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "provider",
+          "bookingDate"
+        ]
+      },
+      "Registration": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string",
+            "writeOnly": true
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "homeCity": {
+            "type": "string"
+          },
+          "homeState": {
+            "type": "string"
+          },
+          "preferredCurrency": {
+            "type": "string"
+          },
+          "preferredTemperatureUnit": {
+            "type": "string"
+          },
+          "travelStyle": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "password"
+        ]
+      },
+      "Profile": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "description": "Pass the current revision when editing to detect conflicts."
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "homeCity": {
+            "type": "string"
+          },
+          "homeState": {
+            "type": "string"
+          },
+          "preferredCurrency": {
+            "type": "string"
+          },
+          "preferredTemperatureUnit": {
+            "type": "string"
+          },
+          "travelStyle": {
+            "type": "string"
+          }
+        }
+      },
+      "PlaceInput": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "description": "Pass the current revision when editing to detect conflicts."
+          },
+          "name": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "category",
+          "location"
+        ]
+      },
+      "ExpenseInput": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "description": "Pass the current revision when editing to detect conflicts."
+          },
+          "description": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "spentOn": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "description",
+          "amount",
+          "spentOn"
+        ]
+      },
+      "BudgetInput": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "description": "Pass the current revision when editing to detect conflicts."
+          },
+          "estimatedBudget": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "estimatedBudget"
+        ]
+      },
+      "TripView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "version": {
+            "type": "integer",
+            "description": "Pass the current revision when editing to detect conflicts."
+          },
+          "title": {
+            "type": "string"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "type": "string"
+          },
+          "estimatedBudget": {
+            "type": "number"
+          },
+          "actualCost": {
+            "type": "number"
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      },
+      "ActivityView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "version": {
+            "type": "integer",
+            "description": "Pass the current revision when editing to detect conflicts."
+          },
+          "name": {
+            "type": "string"
+          },
+          "activityDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "location": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "startTime": {
+            "type": "string"
+          },
+          "endTime": {
+            "type": "string"
+          }
+        }
+      },
+      "BookingView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "version": {
+            "type": "integer",
+            "description": "Pass the current revision when editing to detect conflicts."
+          },
+          "type": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "bookingDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "confirmationNumber": {
+            "type": "string"
+          },
+          "cost": {
+            "type": "number"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "origin": {
+            "type": "string"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "startTime": {
+            "type": "string"
+          },
+          "endTime": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "bookingLink": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "paid": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ExpenseView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "version": {
+            "type": "integer",
+            "description": "Pass the current revision when editing to detect conflicts."
+          },
+          "description": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "spentOn": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "SavedPlaceView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "version": {
+            "type": "integer",
+            "description": "Pass the current revision when editing to detect conflicts."
+          },
+          "name": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "activityId": {
+            "type": "integer"
+          }
+        }
+      },
+      "Credentials": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "username",
+          "password"
+        ]
+      },
+      "ProfileView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "username": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "description": "Pass the current revision when editing to detect conflicts."
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "homeCity": {
+            "type": "string"
+          },
+          "homeState": {
+            "type": "string"
+          },
+          "preferredCurrency": {
+            "type": "string"
+          },
+          "preferredTemperatureUnit": {
+            "type": "string"
+          },
+          "travelStyle": {
+            "type": "string"
+          }
+        }
+      },
+      "Token": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          }
+        }
+      },
+      "Code": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "Password": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "writeOnly": true
+          },
+          "newPassword": {
+            "type": "string",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "password",
+          "newPassword"
+        ]
+      },
+      "Reset": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "recoveryCode": {
+            "type": "string",
+            "writeOnly": true
+          },
+          "newPassword": {
+            "type": "string",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "username",
+          "recoveryCode",
+          "newPassword"
+        ]
+      },
+      "Confirm": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "password"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "JSESSIONID"
+      }
+    }
+  }
+}

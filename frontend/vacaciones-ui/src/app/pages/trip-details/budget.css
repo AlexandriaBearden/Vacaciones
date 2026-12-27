@@ -1,0 +1,30 @@
+.totals { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); text-align:center }
+.totals div + div { border-left:var(--line) }
+.totals strong { display:block; font:500 clamp(24px,3.5vw,46px) var(--heading-font) }
+.over strong { color:#983d35 }
+progress { width:100%; height:16px; margin:24px 0 8px; accent-color:#252321 }
+.cost,.ledger button { display:flex; gap:16px; align-items:center; border-top:var(--line); padding:17px 0 }
+.cost:first-of-type { margin-top:16px }
+.cost:last-child { padding-bottom:0 }
+.cost small { width:26% }
+.bar,.ledger button > span { flex:1 }
+.bar div { background:#687078; border-radius:6px; height:10px }
+.planning b,.ledger button { font:500 19px var(--heading-font) }
+.planning b { text-align:right; min-width:85px }
+.planning .ledger { padding-block:5px }
+.ledger button { width:100%; text-align:left; border-radius:0; background:white; color:inherit }
+.ledger button:first-child { border:none }
+.ledger button:hover { background:#faf9f7 }
+.ledger small { width:70px; border-right:var(--line) }
+.ledger span span { display:block; font:13px var(--body-font); color:#515a63 }
+@media(max-width:680px) {
+  .totals { display:block }
+  .totals div { display:flex; gap:8px; align-items:center; justify-content:space-between; text-align:left; padding:6px 0 }
+  .totals div + div { border:none; border-top:var(--line) }
+  .cost,.ledger button { gap:8px; flex-wrap:wrap }
+  .cost small { flex:1 }
+  .bar { order:3; flex-basis:100% }
+  .ledger svg { display:none }
+  .ledger small { width:48px }
+  .ledger button,.planning b { font-size:16px; min-width:0 }
+}

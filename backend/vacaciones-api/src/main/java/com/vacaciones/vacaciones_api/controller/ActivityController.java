@@ -1,19 +1,17 @@
 package com.vacaciones.vacaciones_api.controller;
 
 import com.vacaciones.vacaciones_api.model.Activity;
-import com.vacaciones.vacaciones_api.model.TripItem;
 import com.vacaciones.vacaciones_api.repository.ActivityRepository;
 import com.vacaciones.vacaciones_api.repository.TripRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
 import java.util.List;
 
 
 @RestController
 @RequestMapping("/api")
-@CrossOrigin(origins = "http://localhost:4200",
-             methods = {RequestMethod.GET, RequestMethod.DELETE, RequestMethod.PUT, RequestMethod.POST, RequestMethod.OPTIONS})
 public class ActivityController {
 
     private final ActivityRepository activityRepository;
@@ -25,48 +23,44 @@ public class ActivityController {
     }
 
     @GetMapping("/trips/{tripId}/activities")
-    public ResponseEntity<List<Activity>> getActivities(@PathVariable Long tripId) {
-        return tripRepository.findById(tripId)
+    public ResponseEntity<List<Activity>> getActivities(Principal caller, @PathVariable Long tripId) {
+        return tripRepository.findByIdAndUser_Username(tripId, caller.getName())
                 .map(trip -> ResponseEntity.ok(activityRepository.findByTrip(trip)))
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PutMapping("/activities/{id}")
-    public ResponseEntity<Activity> updateActivity(@PathVariable Long id, @RequestBody Activity activity) {
-        return activityRepository.findById(id)
+    public ResponseEntity<Activity> updateActivity(Principal caller, @PathVariable Long id, @RequestBody Requests.ActivityInput input) {
+        return activityRepository.findByIdAndTrip_User_Username(id, caller.getName())
                 .map(existing -> {
-                    existing.setName(activity.getName());
-                    existing.setActivityDate(activity.getActivityDate());
-                    existing.setLocation(activity.getLocation());
-                    existing.setNotes(activity.getNotes());
+                    input.apply(existing);
                     return ResponseEntity.ok(activityRepository.save(existing));
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping("/trips/{tripId}/activities")
-    public ResponseEntity<Activity> createActivity(@PathVariable Long tripId, @RequestBody Activity activity) {
-        return tripRepository.findById(tripId)
+    public ResponseEntity<Activity> createActivity(Principal caller, @PathVariable Long tripId, @RequestBody Requests.ActivityInput input) {
+        return tripRepository.findByIdAndUser_Username(tripId, caller.getName())
                 .map(trip -> {
+                    var activity = new Activity();
                     activity.setTrip(trip);
-                    Activity saved = activityRepository.save(activity);
-                    logTripItem(saved);
-                    return ResponseEntity.ok(saved);
+                    input.apply(activity);
+                    return ResponseEntity.ok(activityRepository.save(activity));
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @org.springframework.transaction.annotation.Transactional
     @DeleteMapping("/activities/{id}")
-    public ResponseEntity<Void> deleteActivity(@PathVariable Long id) {
-        if (!activityRepository.existsById(id)) {
+    public ResponseEntity<Void> deleteActivity(Principal caller, @PathVariable Long id) {
+        var owned = activityRepository.findByIdAndTrip_User_Username(id, caller.getName());
+        if (owned.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
 
-        activityRepository.deleteById(id);
+        activityRepository.delete(owned.get());
         return ResponseEntity.noContent().build();
     }
 
-    private void logTripItem(TripItem item) {
-        System.out.println("Trip item ID: " + item.getId());
-    }
 }

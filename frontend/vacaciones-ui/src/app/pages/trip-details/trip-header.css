@@ -1,0 +1,47 @@
+.app-shell { font-family: var(--body-font) }
+.sidebar { position: sticky; top: 0; height: 100dvh; box-sizing: border-box; overflow: auto }
+.sidebar-nav small, .companion small {
+  font-size: 12px; text-transform: uppercase; font-weight: 600;
+  letter-spacing: .08em; color: #687078;
+}
+.sidebar-nav a, .traveler, .trip-heading div { display: flex; align-items: center; gap: 10px }
+.sidebar-nav a { font: 15px var(--body-font) }
+.sidebar-nav a.active, .traveler b { background: #eff0f1; color: #252321 }
+.sidebar-nav a:hover { background: #eff0f1 }
+.traveler { margin-top: auto; overflow-wrap: anywhere }
+.traveler b { padding: 11px; min-width: 20px; border-radius: 50%; text-align: center }
+.traveler small { color: #687078 }
+.trip-heading { margin-bottom: 18px }
+.trip-heading a { color: inherit; text-decoration: none }
+.trip-heading h1 { margin: 9px 0; font: bold clamp(34px,4vw,54px)/1.1 var(--heading-font); overflow-wrap: anywhere }
+.trip-heading div { font-size: 15px; flex-wrap: wrap; gap: 6px }
+.trip-heading svg, .sidebar svg, .overview svg {
+  flex: none; width: 19px; height: 19px; fill: none; stroke: currentColor;
+  stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+}
+.trip-hero {
+  position: relative; isolation: isolate; border-radius: 18px; overflow: hidden;
+  display: flex; align-items: end; min-height: clamp(190px, 22vw, 310px);
+  background: #252321; color: white;
+}
+.trip-hero img, .trip-hero::before {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  object-position: 54% 40%; z-index: -2;
+}
+.trip-hero::before {
+  content: ''; z-index: -1;
+  background: radial-gradient(ellipse 52% 75% at left bottom, #160e1bd9, transparent);
+}
+.trip-hero div { padding: 20px 26px; font-size: 19px; font-weight: 500; text-shadow: 0 1px 5px #291a22 }
+.trip-hero strong { display: block; font: bold 54px/1 var(--heading-font) }
+.detail-main .workspace-nav { margin: 6px 0 22px }
+.detail-main .workspace-tab {
+  font: 16px var(--body-font); color: #252321;
+  letter-spacing: normal; text-transform: none;
+}
+.detail-main .workspace-tab.active { font-weight: 600; border-bottom-color: #252321 }
+@media(max-width: 680px) {
+  .trip-hero div { padding: 16px }
+  .trip-hero strong { font-size: 42px }
+  .trip-heading div { font-size: 13px }
+}

@@ -1,0 +1,10 @@
+ALTER TABLE booking ADD COLUMN paid BOOLEAN NOT NULL DEFAULT FALSE;
+
+CREATE TABLE expense (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    trip_id BIGINT NOT NULL,
+    description VARCHAR(120) NOT NULL,
+    amount DECIMAL(15,2) NOT NULL CHECK (amount > 0),
+    spent_on DATE NOT NULL,
+    FOREIGN KEY (trip_id) REFERENCES trip(id) ON DELETE CASCADE
+);

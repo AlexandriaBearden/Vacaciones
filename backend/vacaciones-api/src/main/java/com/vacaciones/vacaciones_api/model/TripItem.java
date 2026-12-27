@@ -10,7 +10,12 @@ public abstract class TripItem {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.READ_ONLY)
     private Long id;
+
+    @jakarta.persistence.Version
+    private long version;
+    public long getVersion() { return version; }
 
     private String notes;
 

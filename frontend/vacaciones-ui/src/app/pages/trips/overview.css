@@ -1,0 +1,37 @@
+.dashboard-header,.featured-footer,.card-header,.section-title-row {
+  display:flex; justify-content:space-between; align-items:center; gap:10px;
+}
+.dashboard-header button { white-space:nowrap }
+h1 { font-size:clamp(34px,4vw,52px); margin:5px 0 9px }
+.travel-assistant,.trip-card,.form-panel,.profile-card,.search {
+  background:white; border:var(--line); border-radius:12px;
+}
+.featured-trip { display:grid; grid-template-columns:minmax(0,1fr) }
+img { display:block; width:100%; object-fit:cover }
+.featured-image,.featured-content { grid-area:1/1; border-radius:14px }
+.featured-image { height:100%; min-height:0; aspect-ratio:auto; contain:size }
+.featured-content {
+  position:relative; display:flex; flex-direction:column; align-items:start; justify-content:end;
+  min-height:clamp(310px,31vw,440px); padding:80px clamp(20px,3vw,40px) 30px;
+  background:linear-gradient(15deg,#100d0ce6,transparent 72%); color:white;
+}
+.featured-content p { color:inherit }
+.featured-status,.status-badge {
+  background:#eff0f1; color:#46505a; border-radius:20px; padding:4px 10px;
+  font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.1em;
+}
+.featured-status { position:absolute; right:18px; top:18px; background:white }
+.sage { background:#e5ece5; color:#285138 }
+.featured-content h2 { font:italic 500 clamp(36px,5vw,64px)/1.15 var(--heading-font); margin:8px 0 15px; max-width:100% }
+.featured-meta,.featured-meta-item,.travel-assistant,.featured-countdown { display:flex; gap:16px }
+.featured-meta { flex-wrap:wrap }
+.featured-meta-item,.featured-countdown { gap:8px; align-items:center }
+.featured-footer { margin-top:16px }
+.featured-countdown div,.stat-value { font:italic 500 clamp(30px,3.3vw,46px)/1.2 var(--heading-font); white-space:nowrap }
+.featured-countdown p { font-size:14px }
+.empty-featured button,.assistant-link { display:inline-block; margin-top:12px }
+@media(max-width:640px) {
+  .dashboard-header,.featured-footer { flex-wrap:wrap }
+  .featured-meta { gap:8px; font-size:14px }
+  .featured-link { text-align:center; width:100% }
+}

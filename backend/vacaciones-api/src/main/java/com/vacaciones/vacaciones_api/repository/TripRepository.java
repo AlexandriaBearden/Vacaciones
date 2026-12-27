@@ -8,5 +8,5 @@ import java.util.List;
 
 public interface TripRepository extends JpaRepository<Trip, Long> {
     List<Trip> findByUser(User user);
-
+    java.util.Optional<Trip> findByIdAndUser_Username(Long id, String username);
 }

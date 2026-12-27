@@ -1,22 +1,35 @@
-import { Component } from '@angular/core';
+import { TodayItineraryComponent } from './today-itinerary.component';
+import { AccountComponent } from '../account.component';
+import { Component, ElementRef, HostListener, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
-import {Router, RouterModule} from "@angular/router";
+import {ActivatedRoute, Router, RouterModule} from "@angular/router";
 import {TripService, Trip, AuthUser} from "../../services/trip.service";
-import { ViewChild, ElementRef } from "@angular/core";
 
-type TripFilter = 'all' | 'upcoming' | 'past';
+type TripFilter = 'all' | 'current' | 'upcoming' | 'past' | 'canceled';
 
 @Component({
   selector: 'app-trips',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [TodayItineraryComponent, AccountComponent, CommonModule, FormsModule, RouterModule],
   templateUrl: './trips.component.html',
-  styleUrl: './trips.component.css'
+  styleUrls: ['./trips.component.css', './overview.css', './statistics.css', './collection.css']
 })
 
 export class TripsComponent {
   trips: Trip[] = [];
+
+  @ViewChildren('menu') tripMenus!: QueryList<ElementRef<HTMLDetailsElement>>;
+
+  @HostListener('document:click', ['$event'])
+  closeOutsideMenus(event: MouseEvent): void {
+    const path = event.composedPath();
+    this.tripMenus.forEach(({ nativeElement: menu }) => {
+      if (menu.open && !path.includes(menu)) {
+        menu.open = false;
+      }
+    });
+  }
 
   @ViewChild('tripForm') tripFormElement?: ElementRef;
   @ViewChild('reportSection') reportSectionElement?: ElementRef;
@@ -53,15 +66,17 @@ export class TripsComponent {
     value: TripFilter;
   }[] = [
     { label: 'All trips', value: 'all' },
+    { label: 'In progress', value: 'current' },
     { label: 'Upcoming', value: 'upcoming' },
-    { label: 'Past', value: 'past' }
+    { label: 'Past', value: 'past' },
+    { label: 'Canceled', value: 'canceled' }
   ];
 
   setTripFilter(filter: TripFilter): void {
     this.activeTripFilter = filter;
   }
 
-  constructor(private tripsService: TripService, private router: Router) {
+  constructor(private tripsService: TripService, private router: Router, private route: ActivatedRoute) {
   }
 
   scrollToTripForm(): void {
@@ -83,98 +98,55 @@ export class TripsComponent {
   }
 
   ngOnInit(): void {
-    /*
-    const storedUser = localStorage.getItem('user');
-
-    if(storedUser) {
-    this.currentUser = JSON.parse(storedUser);
+    this.currentUser = this.route.snapshot.data['user'];
     this.loadTrips();
-  } else {
-    console.error('No user logged in.')}
   }
 
-  get activeTrips(): Trip[] {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    return this.trips.filter(trip => {
-      if(!trip.endDate) return false;
-
-      const end = new Date(`${trip.endDate}T00:00:00`);
-      return end >= today;
-    }); */
-      this.trips = [
-        {
-          id: 1,
-          title: 'Japan, 2027',
-          destination: 'Tokyo, Japan',
-          startDate: '2027-03-12',
-          endDate: '2027-03-19',
-          status: 'Planning',
-          estimatedBudget: 5000,
-          actualCost: 0,
-          notes: 'Birthday adventure'
-        },
-        {
-          id: 2,
-          title: 'Summer in Denmark',
-          destination: 'Copenhagen, Denmark',
-          startDate: '2027-07-10',
-          endDate: '2027-07-16',
-          status: 'Planning',
-          estimatedBudget: 3500,
-          actualCost: 0,
-          notes: ''
-        },
-        {
-          id: 3,
-          title: 'Portugal',
-          destination: 'Lisbon, Portugal',
-          startDate: '2026-07-10',
-          endDate: '2026-07-17',
-          status: 'Completed',
-          estimatedBudget: 4000,
-          actualCost: 3800,
-          notes: ''
-        }
-      ];
-    }
-
-  get activeTrips(): Trip[] {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    return this.trips.filter(trip => {
-      if (!trip.endDate) return false;
-
-      const end = new Date(`${trip.endDate}T00:00:00`);
-      return end >= today;
-    });
+  private groupFor(trip: Trip, today: string): Exclude<TripFilter, 'all'> {
+    if (trip.status === 'Canceled') return 'canceled';
+    if (trip.status === 'Completed' || trip.endDate < today) return 'past';
+    if (trip.status === 'In Progress' || trip.startDate <= today) return 'current';
+    return 'upcoming';
   }
 
-  get pastTrips(): Trip[] {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    return this.trips.filter(trip => {
-      if(!trip.endDate) return false;
-      const end = new Date(`${trip.endDate}T00:00:00`);
-      return end < today;
-    });
+  private group(key: Exclude<TripFilter, 'all'>): Trip[] {
+    const now = new Date();
+    // Trip dates are local calendar days. Both travel days belong to the trip.
+    const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    return this.trips.filter(t => this.groupFor(t, today) === key);
   }
 
-  get filteredActiveTrips(): Trip[] {
-    return this.activeTrips.filter(trip =>
-        trip.title.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-        trip.destination.toLowerCase().includes(this.searchTerm.toLowerCase())
-    );
+  private matching(items: Trip[]) {
+    const query = this.searchTerm.trim().toLowerCase();
+    return items.filter(t => t.title.toLowerCase().includes(query) || t.destination.toLowerCase().includes(query));
   }
 
-  get filteredPastTrips(): Trip[] {
-    return this.pastTrips.filter(trip =>
-    trip.title.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-    trip.destination.toLowerCase().includes(this.searchTerm.toLowerCase())
-    );
+  get upcomingTrips() { return this.group('upcoming'); }
+  get pastTrips() { return this.group('past'); }
+  get filteredCurrentTrips() { return this.matching(this.group('current')); }
+  get filteredUpcomingTrips() { return this.matching(this.upcomingTrips); }
+  get filteredPastTrips() { return this.matching(this.pastTrips); }
+  get filteredCanceledTrips() { return this.matching(this.group('canceled')); }
+
+  get noMatches() {
+    const items = this.activeTripFilter === 'all' ? this.trips : this.group(this.activeTripFilter);
+    return !this.matching(items).length;
+  }
+
+  discover(city: string) {
+    if ((this.showForm || this.isEditing) && !confirm('Replace your current trip draft?')) return;
+    this.resetForm();
+    this.startCreate();
+    this.newTrip.destination = city;
+    this.newTrip.title = 'Trip to ' + city.split(',')[0];
+  }
+
+  coverFor(trip: Trip, featured = false): string {
+    const destination = trip.destination.toLowerCase();
+    if (/\b(tokyo|japan)\b/.test(destination)) return featured ? 'japan-overview' : 'tokyo';
+    if (/\b(copenhagen|denmark)\b/.test(destination)) return 'nyhavn';
+    if (/\b(lisbon|portugal)\b/.test(destination)) return 'lisbon';
+    return 'vacaciones-login';
   }
 
   get displayName(): string {
@@ -225,7 +197,7 @@ export class TripsComponent {
     const ninetyDaysFromNow = new Date(today);
     ninetyDaysFromNow.setDate(today.getDate() + 90 );
 
-    return this.activeTrips
+    return this.upcomingTrips
       .filter(trip => {
         if (!trip.startDate) return false;
 
@@ -240,43 +212,28 @@ export class TripsComponent {
   }
 
   get nextUpcomingTrip(): Trip | null {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    const upcomingTrips = this.trips
-      .filter(trip =>
-        trip.startDate &&
-        trip.status !== 'Canceled' &&
-        trip.status !== 'Completed' &&
-        new Date(`${trip.startDate}T00:00:00`) >= today
-      )
-      .sort((a, b) =>
-        a.startDate.localeCompare(b.startDate)
-      );
-
-    return upcomingTrips[0] ?? null;
+    return this.upcomingTrips.sort((a,b) => a.startDate.localeCompare(b.startDate))[0] ?? null;
   }
 
-  get daysUntilNextUpcomingTrip(): number {
-    const trip = this.nextUpcomingTrip;
+  get featuredTrip() {
+    const current = this.group('current').sort((a, b) =>
+      a.startDate.localeCompare(b.startDate) || a.endDate.localeCompare(b.endDate)
+    )[0];
+    const trip = current ?? this.nextUpcomingTrip;
+    if (!trip) return null;
 
-    if (!trip) return 0;
-
-    const today = new Date();
-
-    const todayUtc = Date.UTC(
-      today.getFullYear(),
-      today.getMonth(),
-      today.getDate()
-    );
-
-    const startUtc = Date.parse(
-      `${trip.startDate}T00:00:00Z`
-    );
-
-    return Math.round(
-      (startUtc - todayUtc) / 86400000
-    );
+    const now = new Date();
+    const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    const start = Date.parse(trip.startDate);
+    const daysUntil = (start - today) / 86400000;
+    const length = (Date.parse(trip.endDate) - start) / 86400000 + 1;
+    const progress = daysUntil > 0 ? 'Underway' : 'Day ' + (1 - daysUntil) + ' of ' + length;
+    return {
+      ...trip,
+      current: !!current,
+      day: new Date(today).toISOString().slice(0, 10),
+      timing: current ? progress : daysUntil + (daysUntil === 1 ? ' day' : ' days')
+    };
   }
 
   get nextSnapshotTrip(): Trip | null {
@@ -329,13 +286,14 @@ export class TripsComponent {
         this.message = 'Trip saved successfully!';
       }, error: (err) => {
         console.error('Error creating trip:', err);
-        this.message = 'Trip could not be saved.';
+        this.message = err.error?.message || 'Trip could not be saved.';
       }
     });
   }
 
   editTrip(trip: Trip): void {
     this.newTrip = {
+      version: trip.version,
       title: trip.title,
       destination: trip.destination,
       startDate: trip.startDate,
@@ -383,7 +341,7 @@ export class TripsComponent {
         this.message = 'Trip updated successfully!';
       }, error: (err) => {
         console.error('Error updating trips:', err);
-        this.message = 'Trip could not be updated.';
+        this.message = err.error?.message || 'Trip could not be updated.';
       }
     });
   }
@@ -401,7 +359,7 @@ export class TripsComponent {
         this.message = 'Trip deleted successfully!';
       }, error: (err) => {
         console.error('Error deleting trip:', err);
-        this.message = 'Trip could not be deleted.';
+        this.message = err.error?.message || 'Trip could not be deleted.';
       }
     });
   }
@@ -464,8 +422,13 @@ export class TripsComponent {
   }
 
   logout() {
-    localStorage.removeItem('user');
-    this.router.navigate(['/']);
+    this.tripsService.logout().subscribe({
+      next: () => {
+        localStorage.removeItem('user');
+        void this.router.navigateByUrl('/login', { replaceUrl: true });
+      },
+      error: () => { this.message = 'Sign out failed. Please try again.'; }
+    });
   }
 
   startEditProfile(): void {
@@ -488,14 +451,14 @@ export class TripsComponent {
     this.tripsService.updateUserProfile(this.currentUser.id, this.editableUser).subscribe({
       next: (updatedUser) => {
         this.currentUser = updatedUser;
-        localStorage.setItem('user', JSON.stringify(updatedUser));
+
         this.editableUser = null;
         this.isEditingProfile = false;
         this.message = 'Personal details updated successfully!';
       },
       error: (err) => {
         console.error('Error udpating details:', err);
-        this.message = 'Profile could not be udpated.';
+        this.message = err.error?.message || 'Profile could not be updated.';
       }
     });
   }

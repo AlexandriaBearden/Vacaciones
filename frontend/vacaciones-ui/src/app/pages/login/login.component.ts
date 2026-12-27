@@ -1,4 +1,6 @@
-import { Component } from '@angular/core';
+import { AccountComponent } from '../account.component';
+import { DestinationCarouselComponent } from './destination-carousel.component';
+import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {Router, RouterLink} from '@angular/router';
 import { TripService, LoginRequest } from "../../services/trip.service";
@@ -6,12 +8,21 @@ import { TripService, LoginRequest } from "../../services/trip.service";
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [AccountComponent, FormsModule, RouterLink, DestinationCarouselComponent],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.css']
 })
 
-export class LoginComponent {
+export class LoginComponent implements OnInit {
+  showPassword = false;
+  rememberUsername = false;
+
+  ngOnInit(): void {
+    window.scrollTo(0, 0);
+    this.user.username = localStorage.getItem('vacaciones.rememberedUsername') ?? '';
+    this.rememberUsername = !!this.user.username;
+  }
+
   user: LoginRequest = {
     username: '',
     password: ''
@@ -41,12 +52,17 @@ export class LoginComponent {
     this.tripService.login({
       username,
       password}).subscribe({
-      next: (response) => {
-        localStorage.setItem('user', JSON.stringify(response));
+      next: () => {
+        if (this.rememberUsername) {
+          localStorage.setItem('vacaciones.rememberedUsername', username);
+        } else {
+          localStorage.removeItem('vacaciones.rememberedUsername');
+        }
+        localStorage.removeItem('user');
         this.router.navigate(['/trips']);
       },
-      error: () => {
-        this.message = 'Invalid username or password.';
+      error: (error) => {
+        this.message = error.status === 401 ? 'Invalid username or password.' : 'Unable to sign in. Check your connection and try again.';
         this.isLoading = false;
       }
     });

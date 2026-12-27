@@ -1,0 +1,25 @@
+.planning nav { justify-content:flex-start; gap:8px }
+.planning nav button { border:var(--line); padding:9px 16px; background:white; color:inherit; border-radius:20px }
+.planning nav button:hover,.planning nav [aria-pressed=true] { background:#e5e7e9 }
+.places { display:grid; gap:20px; grid-template-columns:repeat(2,minmax(0,1fr)) }
+.places article { padding:0; display:flex; flex-direction:column }
+.places > div { grid-column:1/-1 }
+.photo { width:100%; aspect-ratio:1.85; object-fit:cover; border-radius:13px 13px 0 0 }
+div.photo { overflow:hidden }
+div.photo::before { content:""; display:block; aspect-ratio:1.5; transform:translateY(-9%); background:url('/assets/places/tokyo-grid.jpg') 0 0/200% 200% }
+.photo[data-scene=market]::before { background-position:100% 0 }
+.photo[data-scene=garden]::before { background-position:0 100% }
+.photo[data-scene=sky]::before { background-position:100% 100% }
+.place-body { padding:18px; position:relative; display:flex; flex:1; flex-direction:column; align-items:start }
+.place-body small { padding-right:42px; margin-bottom:6px }
+.place-body h3 { font-size:clamp(22px,2vw,28px) }
+.place-body svg { width:16px }
+.place-body p:last-of-type { margin-bottom:12px }
+.place-body > button { margin-top:auto }
+.place-body .scheduled { background:#e5ece5; color:#285138; padding:7px 12px }
+.place-actions { position:absolute; top:6px; right:6px }
+.place-actions div { position:absolute; right:6px; padding:4px; z-index:1; box-shadow:0 5px 20px #25232115; display:grid }
+.place-actions button { background:white; color:inherit; padding:10px 14px }
+.place-actions button:hover { background:#eff0f1 }
+.place-actions div button:last-child { color:#963833 }
+@media(max-width:680px) { .places { grid-template-columns:100% } }

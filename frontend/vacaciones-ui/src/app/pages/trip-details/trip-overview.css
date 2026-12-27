@@ -1,0 +1,49 @@
+.overview {
+  display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr);
+  gap: 20px; --line: 1px solid #e5e7e9; --accent: #252321; overflow-wrap: anywhere;
+}
+.metrics, .overview article {
+  background: white; border: var(--line); border-radius: 14px; padding: 18px;
+}
+.overview button {
+  font: 500 15px var(--body-font); text-transform: none; letter-spacing: normal;
+  background: transparent; color: var(--accent); padding: 0; text-align: left;
+}
+.overview button:hover { background: #eff0f1 }
+.metrics, .companion { grid-column: 1/-1 }
+.metrics { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); padding: 18px 0 }
+.metrics button, .overview .plan {
+  justify-content: flex-start; gap: 14px; color: #51555b; padding: 0 18px;
+}
+.metrics button + button { border-left: var(--line) }
+.metrics strong, .plan b { display: block; color: #252321 }
+.metrics strong { font: bold 26px var(--heading-font) }
+.overview svg { color: var(--accent); width: 23px; height: 23px }
+.metrics svg { background: #eff0f1; padding: 11px; border-radius: 12px }
+.overview h2 { font: bold 23px var(--heading-font); margin: 0 }
+.overview header, .insights p, .companion { display: flex; align-items: center; gap: 14px }
+.overview header { justify-content: space-between; flex-wrap: wrap; margin-bottom: 14px }
+.overview .plan { border-top: var(--line); width: 100%; padding: 12px 0; font-size: 14px }
+.plan b { font-size: 16px }
+.plan time { flex: 0 0 60px; padding: 6px 0; color: #252321; border-right: var(--line) }
+.insights p { margin: 24px 0 0 }
+.insights h2 { display: flex; justify-content: space-between }
+.insights h2::after { content: '✿'; color: #687078; font: 26px var(--heading-font) }
+.companion { padding: 20px; background: #ffffff; border-radius: 14px }
+.companion div { flex: 1 }
+.companion small { display: block; color: #252321; margin-bottom: 5px }
+.companion button { background: #252321; color: white; padding: 12px 16px; border-radius: 8px }
+.companion button:hover { background: #454342 }
+@media(max-width: 1110px) {
+  .metrics button { gap: 8px; padding: 0 10px; font-size: 13px }
+  .metrics svg { padding: 7px }
+}
+@media(max-width: 760px) {
+  .overview { grid-template-columns: minmax(0,1fr); gap: 14px }
+  .metrics { grid-template-columns: repeat(2,1fr); row-gap: 20px }
+  .metrics button:nth-child(3) { border: none }
+  .metrics strong { font-size: 21px }
+  .companion { flex-wrap: wrap }
+  .companion button { width: 100% }
+  .overview .plan { gap: 9px }
+}

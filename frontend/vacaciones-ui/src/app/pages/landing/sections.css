@@ -1,0 +1,48 @@
+#features { text-align: center }
+.band, .preview, .closing { padding: clamp(40px, 5vw, 76px) 0 }
+.cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 36px }
+.cards article { padding: 0 15px }
+.cards article + article { border-left: var(--line) }
+.cards p { font-size: 15px }
+.companion article { border: var(--line); border-radius: 10px }
+.companion svg, .row svg { background: transparent }
+svg {
+  width: 48px; height: 48px; padding: 10px; flex: none; border-radius: 50%;
+  color: #312426; background: #fcebea; fill: none; stroke: currentColor;
+  stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round;
+}
+.cards h3 { margin: 12px 0 8px }
+.companion { display: grid; grid-template-columns: 1fr 1fr; gap: 7%; align-items: center }
+.companion article p { font-size: 14px }
+.companion h2 { text-align: left; margin: 12px 0 16px; max-width: 21ch }
+.companion article { display: flex; align-items: center; gap: 16px; padding: 18px }
+.companion article + article { margin-top: 14px }
+.companion h3 { font-size: 21px; margin-bottom: 4px }
+.closing { color: white; background: linear-gradient(90deg, #22102216, #2113268c 50%, #22102216), url('/assets/coastal-sunset.jpg') center 58%/cover; text-align: center }
+.closing h2 { font-size: clamp(42px, 5vw, 64px) }
+.closing p { color: white; margin: 10px 0 20px; font-size: 19px }
+.closing .cta { background: white; color: #252321 }
+.closing .cta:hover { background: #faf9f7; text-decoration: underline; text-underline-offset: 4px }
+.closing .cta:focus-visible { outline-color: white }
+
+@media(max-width:920px) {
+  .cards article:nth-child(odd) { border-left: none }
+  .cards { grid-template-columns: repeat(2, 1fr) }
+  .companion { grid-template-columns: 1fr; gap: 25px }
+}
+@media(max-width:560px) {
+  .cards { gap: 10px }
+  .cards article { padding: 14px 10px; font-size: 14px }
+  .cards h3 { font-size: 19px }
+}
+@media(max-width:350px) { .cards { grid-template-columns: 1fr; gap: 24px } .cards article + article { border-left: none } }
+
+@media(max-width:800px) {
+  aside { display: none }
+  .screen, .split { grid-template-columns: 100% }
+  .trip { padding: 12px }
+  .preview nav { gap: 0; justify-content: space-between }
+  .preview nav button { font-size: clamp(12px, 3vw, 15px); padding: 9px 1px }
+  .metrics { grid-template-columns: 1fr 1fr; row-gap: 10px }
+  .metrics span:nth-child(3) { border: none }
+}

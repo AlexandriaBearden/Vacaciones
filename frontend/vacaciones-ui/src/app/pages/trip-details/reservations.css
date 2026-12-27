@@ -1,0 +1,62 @@
+:host {
+  display: block;
+  --border: 1px solid #e5e7e9;
+  font: 15px/1.5 var(--body-font);
+  color: #252321;
+  padding-bottom: 32px;
+}
+* { box-sizing: border-box }
+header, .row, h3, nav, .journey, footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header, .journey, .foot { justify-content: space-between }
+header, nav, h3, .foot { flex-wrap: wrap }
+h2, p { margin: 0 }
+h2 { font-weight: 500; font-size: 26px }
+h3 { margin: 22px 0 12px; font-size: 19px; font-weight: 600 }
+small, p { color: #687078; font-weight: 400; font-size: 14px }
+:host > small { display: block; margin-top: 6px; font-size: 12px }
+nav { margin-top: 18px }
+svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round }
+button, a { color: inherit; font: inherit; font-weight: 500; cursor: pointer }
+button { border: 0; background: transparent; padding: 9px 12px; border-radius: 8px }
+.primary { background: #252321; color: white }
+.primary:hover { background: #454342 }
+nav [aria-pressed=true] { background: #e5e7e9 }
+nav button, section, .popup { border: var(--border); background: white }
+button:hover { background: #eff0f1 }
+button:disabled { cursor: wait; opacity: .6 }
+section { padding: 0 20px; border-radius: 14px }
+article { padding: 14px 0; overflow-wrap: anywhere }
+article + article { border-top: var(--border) }
+strong { font-size: 17px; font-weight: 600 }
+.status { margin-left: auto; font-size: 14px; color: #285138; background: #e5ece5 }
+.pending { color: #414952; background: #eff0f1 }
+.cancelled { color: #8a4340; background: transparent }
+.options { position: relative }
+.popup { display: grid; min-width: 110px; position: absolute; right: 0; z-index: 2; border-radius: 9px; box-shadow: 0 6px 18px #17223614 }
+.popup button:last-child, [role=alert] { color: #a33838 }
+.journey { margin: 14px 0; font-size: 24px; text-align: center }
+.journey div { flex: 1 }
+.journey div:first-child { text-align: left }
+.journey div:last-child { text-align: right }
+.journey div small { display: block; text-transform: uppercase; font-size: 12px }
+.route { border-bottom: var(--border); color: #687078 }
+.route svg { transform: rotate(45deg) }
+.foot, .details { margin-top: 12px; border-top: var(--border); padding-top: 8px }
+.foot button { margin-left: auto; padding: 6px 0 }
+.details { display: grid; gap: 6px; justify-items: start; white-space: pre-line }
+.empty { text-align: center; margin-top: 20px; padding: 48px 18px }
+.empty h3 { justify-content: center }
+.empty p { max-width: 360px; margin: 0 auto 20px }
+.empty svg { background: #eff0f1; color: #687078; padding: 14px; border-radius: 50%; width: 58px; height: 58px }
+@media (max-width: 560px) {
+  section { padding: 0 12px }
+  .journey { font-size: 19px }
+  .route { max-width: 36px }
+  .row { gap: 4px }
+  nav { gap: 5px }
+  nav button { padding: 8px }
+}

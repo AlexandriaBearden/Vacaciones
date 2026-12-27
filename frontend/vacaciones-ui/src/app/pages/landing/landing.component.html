@@ -1,0 +1,166 @@
+<header class="wrap" id="home">
+  <a class="brand" href="#home">Vacaciones</a>
+  <nav aria-label="Explore"><a href="#features">Features</a><a href="#preview">How it works</a></nav>
+  <nav aria-label="Account"><a routerLink="/login">Sign in</a><a class="cta" routerLink="/register">Get started →</a></nav>
+</header>
+<main>
+  <section class="wrap hero">
+    <div>
+      <span class="label">The travel planner</span>
+      <h1>Your next<br>adventure,<br><em>all in one place.</em></h1>
+      <p>Plan your days, organize reservations, save places, and track your budget from the first idea to the flight home.</p>
+      <div class="actions">
+        <a class="cta" routerLink="/register">Start planning →</a>
+        <a href="#features">Explore features ↓</a>
+      </div>
+    </div>
+    <app-destination-carousel class="showcase" />
+  </section>
+
+  <section class="band" id="features">
+    <div class="wrap">
+      <span class="label">Features</span>
+      <h2>Everything you need to plan a trip.</h2>
+      <div class="cards">
+        @for (feature of features; track feature.title) {
+          <article>
+            <svg viewBox="0 0 24 24"><path [attr.d]="feature.icon"/></svg>
+            <h3>{{ feature.title }}</h3>
+            <p>{{ feature.text }}</p>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap preview" id="preview">
+    <span class="label">How it works</span>
+    <h2>See your trip come together.</h2>
+    <nav aria-label="Explore the sample trip">
+      @for (tab of tabs; track tab) {
+        <button [attr.aria-pressed]="active === tab" (click)="active = tab">{{ tab }}</button>
+      }
+    </nav>
+    <div class="window">
+      <div class="screen">
+        <aside>
+          <span class="brand">Vacaciones</span>
+          <span>Dashboard</span><b>My trips</b><span>Saved places</span>
+        </aside>
+        <div class="trip" aria-live="polite">
+          <div class="photo">
+            <h3>Japan, 2027</h3>
+            <p>Tokyo, Japan · Mar 12–19, 2027</p>
+          </div>
+          @switch (active) {
+            @case ('Overview') {
+              <div class="metrics">
+                <span><strong>8</strong>Days</span><span><strong>{{ days.length }}</strong>Activities</span>
+                <span><strong>{{ reservations.length }}</strong>Reservations</span>
+                <span><strong>${{ remaining.toLocaleString('en-US') }}</strong>Remaining budget</span>
+              </div>
+              <div class="split">
+                <article>
+                  <h4>Upcoming plans</h4>
+                  @for (item of reservations.slice(0,2); track item.title) {
+                    <button class="row" (click)="active = 'Reservations'">
+                      <svg viewBox="0 0 24 24"><path [attr.d]="item.icon"/></svg>
+                      <span><b>{{ item.title }}</b>{{ item.note }}</span>›
+                    </button>
+                  }
+                </article>
+                <article>
+                  <h4>Tokyo in March</h4>
+                  <ul><li>Cool spring mornings</li><li>Pack a light jacket</li><li>Keep an IC card handy</li></ul>
+                </article>
+              </div>
+            }
+            @case ('Itinerary') {
+              <article><h4>Daily itinerary</h4>
+                @for (day of days; track day[1]) {
+                  <div class="row"><time>{{ day[0] }}</time><span><b>{{ day[1] }}</b>{{ day[2] }}</span></div>
+                }
+              </article>
+            }
+            @case ('Reservations') {
+              <article><h4>Reservations</h4>
+                @for (item of reservations; track item.title) {
+                  <div class="row">
+                    <svg viewBox="0 0 24 24"><path [attr.d]="item.icon"/></svg>
+                    <span><b>{{ item.title }}</b>{{ item.note }}</span>
+                    <small>{{ item.title === 'Digital art museum' ? 'Pending' : 'Confirmed' }}</small>
+                  </div>
+                }
+              </article>
+            }
+            @case ('Budget') {
+              <article><h4>Trip budget · $7,500</h4>
+                <progress [value]="booked" max="7500" aria-label="Reserved expenses"></progress>
+                @for (item of reservations; track item.title) {
+                  <div class="row"><span>{{ item.title }}</span>${{ item.amount }}</div>
+                }
+                <div class="row"><span>Remaining budget</span><b>${{ remaining.toLocaleString('en-US') }}</b></div>
+              </article>
+            }
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap companion" id="preparation">
+      <div>
+        <span class="label">Your travel companion</span>
+        <h2>A little preparation goes a long way.</h2>
+        <p>Get timely reminders and tips for your destination.</p>
+      </div>
+      <div>
+        <article><svg viewBox="0 0 24 24"><path d="M9 6V3h6v3M5 6h14v14H5zM8 20v2m8-2v2M9 10v6m6-6v6"/></svg>
+          <div><h3>Packing tip</h3><p>Pack a light jacket for Tokyo’s cool mornings.</p></div>
+        </article>
+        <article><svg viewBox="0 0 24 24"><path d="M5 10a7 7 0 0 1 14 0v4l2 4H3l2-4zM10 21q2 2 4 0"/></svg>
+          <div><h3>Reservation pending</h3><p>Check your digital art museum tickets.</p></div>
+        </article>
+      </div>
+    </div>
+  </section>
+  <section class="closing">
+    <h2>Where to next?</h2>
+    <p>Your next adventure starts here.</p>
+    <a routerLink="/register" class="cta">Create your account →</a>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="directory">
+      <section>
+        <h3>Explore</h3>
+        <a href="#features">The Experience</a>
+        <a href="#preview">Product Preview</a>
+        <a routerLink="/demo/trips/1">Explore a sample trip</a>
+      </section>
+      <section>
+        <h3>Travel</h3>
+        <a href="#preview" (click)="active = 'Itinerary'">Trip Planning</a>
+        <a href="#preparation">Travel Preparation</a>
+        <details><summary>Weather guidance</summary><p>Open a signed-in trip’s overview and choose Current weather to check a city in your preferred temperature unit.</p></details>
+      </section>
+      <section>
+        <h3>Help</h3>
+        <details><summary>How do I save trips?</summary><p>Create an account and sign in. Changes to sample trips stay in this browser.</p></details>
+        <details><summary>Forgot your password?</summary><p>Use the recovery code from Profile → Account security on the sign-in page. Generate one before signing out.</p></details>
+      </section>
+      <section>
+        <h3>About this demo</h3>
+        <details><summary>Data and privacy</summary><p>Use fictional trip details. Signed-in trips use the local database. Currency estimates use Frankfurter. Weather searches send the city you enter to Open-Meteo.</p></details>
+        <details><summary>Remove your data</summary><p>Use Profile → Account security to delete your account and trips. Clear site storage to remove browser-only demo changes.</p></details>
+      </section>
+    </div>
+    <div class="footer-bottom">
+      <a class="brand" href="#home">Vacaciones</a>
+      <small>&copy; 2026 Vacaciones</small>
+      <a routerLink="/login">Sign in</a>
+    </div>
+  </div>
+</footer>

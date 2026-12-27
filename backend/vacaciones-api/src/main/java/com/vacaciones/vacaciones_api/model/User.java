@@ -3,18 +3,38 @@ package com.vacaciones.vacaciones_api.model;
 import jakarta.persistence.*;
 
 @Entity
+@org.hibernate.annotations.DynamicUpdate
 @Table(name = "users")
 public class User {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.READ_ONLY)
     private Long id;
+
+    @jakarta.persistence.Version
+    private long version;
+    public long getVersion() { return version; }
 
     @Column(unique = true, nullable = false)
     private String username;
 
     @Column(nullable = false)
+    @com.fasterxml.jackson.annotation.JsonIgnore
     private String password;
+    @org.hibernate.annotations.OptimisticLock(excluded = true)
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    private String recoveryHash;
+    private long credentialRevision;
+
+    public String getRecoveryHash() { return recoveryHash; }
+    public void setRecoveryHash(String hash) { recoveryHash = hash; }
+    public long getCredentialRevision() { return credentialRevision; }
+    public void rotatePassword(String encoded) {
+        password = encoded;
+        recoveryHash = null;
+        credentialRevision++;
+    }
 
     private String firstName;
     private String homeCity;

@@ -8,6 +8,13 @@ import jakarta.persistence.ManyToOne;
 @Entity
 public class Activity extends TripItem {
 
+    private String startTime;
+    private String endTime;
+    public String getStartTime() { return startTime; }
+    public String getEndTime() { return endTime; }
+    public void setStartTime(String value) { startTime = value; }
+    public void setEndTime(String value) { endTime = value; }
+
     private String name;
     private String activityDate;
     private String location;

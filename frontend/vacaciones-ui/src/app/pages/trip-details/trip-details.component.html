@@ -1,53 +1,37 @@
-< <div class="app-shell" *ngIf="trip">
+<div class="app-shell" *ngIf="trip">
 
   <aside class="sidebar">
     <div class="sidebar-logo">Vacaciones</div>
 
-    <nav class="sidebar-nav">
-      <a routerLink="/trips">Dashboard</a>
-      <a routerLink="/trips" class="active">Trips</a>
-      <a>Bookings</a>
-      <a>Activities</a>
-      <a>Profile</a>
+    <nav class="sidebar-nav" aria-label="Workspace">
+      <small>Workspace</small>
+      <a routerLink="/trips"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-7v-7h-4v7H3Z"/></svg>Dashboard</a>
+      <a routerLink="/trips" fragment="my-trips" class="active"><svg viewBox="0 0 24 24"><path d="M3 7h18v14H3zM9 7V3h6v4M7 7v14M17 7v14"/></svg>My trips</a>
+      <a routerLink="." (click)="setActiveTab('saved-places')"><svg viewBox="0 0 24 24"><path d="M5 3h14v18l-7-5-7 5Z"/></svg>Saved places</a>
+      <a routerLink="." (click)="setActiveTab('reservations')"><svg viewBox="0 0 24 24"><path d="M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4Z"/></svg>Reservations</a>
     </nav>
+    <div class="traveler"><b>{{ traveler.charAt(0) | uppercase }}</b><div>{{ traveler }}<br><small>Traveler</small></div></div>
   </aside>
 
-  <main class="detail-main" *ngIf="trip" >
-
-    <header class="detail-topbar">
-      <button class="back-button" type="button" (click)="goBack()">Back to My Trips</button>
+  <main class="detail-main">
+    <header class="trip-heading">
+      <a routerLink="/trips">← &nbsp;My trips</a>
+      <h1>{{ trip.title }}</h1>
+      <div>
+        <svg viewBox="0 0 24 24"><path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        {{ trip.destination }} ·
+        <svg viewBox="0 0 24 24"><path d="M3 5h18v16H3zM7 3v4m10-4v4M3 10h18"/></svg>
+        {{ trip.startDate | date:'MMM d':'UTC' }}–{{ trip.endDate | date:(trip.startDate.slice(0,7) === trip.endDate.slice(0,7) ? 'd, y' : 'MMM d, y'):'UTC' }}
+      </div>
     </header>
 
-    <section class="trip-title-block">
-      <div>
-        <p class="eyebrow">Trip Details</p>
-        <h1>{{ trip.title }}</h1>
-
-        <p class="trip-meta">
-          {{ trip.startDate }} - {{ trip.endDate }}
-          <span>•</span>
-          {{ trip.destination }}
-        </p>
-      </div>
-    </section>
-
     <section class="trip-hero">
-      <div class="hero-overlay">
-        <p class="countdown-number">{{ daysUntilTrip }}</p>
-        <p class="countdown-label">days to go</p>
-
-        <p class="hero-message" *ngIf="daysUntilTrip > 30">
-          Plenty of time to finalize bookings and build your itinerary.
-        </p>
-
-        <p class="hero-message" *ngIf="daysUntilTrip <= 30 && daysUntilTrip > 7">
-          Review your travel documents and confirmations.
-        </p>
-
-        <p class="hero-message" *ngIf="daysUntilTrip <= 7">
-          Departure is approaching. Double-check reservations and packing plans.
-        </p>
-      </div>
+      <img [src]="'assets/' + cover + '.jpg'" alt="">
+      @if (daysUntilTrip > 0) {
+        <div><strong>{{ daysUntilTrip }}</strong>{{ daysUntilTrip === 1 ? 'day' : 'days' }} to go</div>
+      } @else {
+        <div>{{ trip.endDate < today ? 'Trip completed' : daysUntilTrip === 0 ? 'Leaving today' : 'Trip in progress' }}</div>
+      }
     </section>
 
     <nav class="workspace-nav" aria-label="Trip workspace">
@@ -62,48 +46,70 @@
       </button>
     </nav>
 
-    <section class="detail-overview-grid"
-          *ngIf="activeTab === 'overview'">
-      <article class="overview-card">
-        <h3>Trip Overview</h3>
-
-        <div class="stat-row">
-          <div>
-            <strong>{{ activities.length }}</strong>
-            <span>Activities</span>
-          </div>
-
-          <div>
-            <strong>{{ bookings.length }}</strong>
-            <span>Bookings</span>
-          </div>
+    @if (activeTab === 'overview') {
+      <section class="overview">
+        <div class="metrics">
+          <button (click)="setActiveTab('itinerary')">
+            <svg viewBox="0 0 24 24"><path d="M3 5h18v16H3zM7 3v4m10-4v4M3 10h18"/></svg>
+            <span><strong>{{ itineraryDays.length }}</strong>Days</span>
+          </button>
+          <button (click)="setActiveTab('itinerary')">
+            <svg viewBox="0 0 24 24"><path d="M2 20 10 5l5 8 3-5 5 12ZM7 11l3 2 3-3"/></svg>
+            <span><strong>{{ activities.length }}</strong>Activities</span>
+          </button>
+          <button (click)="setActiveTab('reservations')">
+            <svg viewBox="0 0 24 24"><path d="M3 20V5m0 11h18v4m0-4v-5H10v5M5 10h3v3H5z"/></svg>
+            <span><strong>{{ bookings.length }}</strong>Reservations</span>
+          </button>
+          <button (click)="setActiveTab('budget')">
+            <svg viewBox="0 0 24 24"><ellipse cx="9" cy="10" rx="7" ry="3"/><path d="M2 10v8c0 4 14 4 14 0v-8M2 14c0 4 14 4 14 0M9 7c0-5 13-5 13 0v8q0 3-6 3"/></svg>
+            <span><strong>{{ !totalsReady || trip.estimatedBudget == null || budget.missing.length ? '—' : (budget.remaining | currency:'USD':'symbol':'1.0-2') }}</strong>Remaining budget{{ budget.foreign ? ' (estimate)' : '' }}</span>
+          </button>
         </div>
-      </article>
-
-      <article class="overview-card">
-        <h3>Budget Overview</h3>
-        <p><strong>${{ getTotalBookingCost() }}</strong> booked so far</p>
-
-        <p *ngIf="trip?.estimatedBudget">
-          ${{ (trip.estimatedBudget ?? 0) - getTotalBookingCost() }} remaining
-        </p>
-      </article>
-
-      <article class="overview-card">
-        <h3>Travel Assistant</h3>
-        <p *ngIf="daysUntilTrip > 30">
-          Plenty of time to finalize bookings and build your itinerary.
-        </p>
-
-        <p *ngIf="daysUntilTrip <= 30 && daysUntilTrip > 7">
-          Travel documents, confirmations, and weather checks are becoming more relevant.
-        </p>
-
-        <p *ngIf="daysUntilTrip <= 7">
-          Final preparations recommended: reservations, packing, and transportation.
-        </p>
-      </article>
-    </section>
+        <article>
+          <header><h2>{{ trip.endDate < today ? 'Trip highlights' : 'Upcoming plans' }}</h2>
+            <button (click)="setActiveTab('itinerary')">View itinerary →</button>
+          </header>
+          @for (plan of plans; track $index) {
+            <button class="plan" (click)="openPlan(plan.booking)">
+              <time>{{ plan.date | date:'MMM d':'UTC' }}</time>
+              <svg viewBox="0 0 24 24"><path [attr.d]="plan.icon"/></svg>
+              <span><b>{{ plan.title }}</b>{{ plan.subtitle }}</span>
+            </button>
+          } @empty {
+            <p>{{ trip.endDate < today ? 'No plans recorded.' : 'Add an activity or reservation to see it here.' }}</p>
+          }
+        </article>
+        <article class="insights">
+          <h2>{{ city }} in {{ trip.startDate | date:'MMMM':'UTC' }}</h2>
+          <p><svg viewBox="0 0 24 24"><path d="M9 14V5a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0ZM12 9v8"/></svg>{{ tips[0] }}</p>
+          <p><svg viewBox="0 0 24 24"><path d="M3 7h18v14H3zM9 7V3h6v4M7 7v14M17 7v14"/></svg>{{ tips[1] }}</p>
+          <p><svg viewBox="0 0 24 24"><path d="M2 5h20v14H2zM2 10h20M6 15h4"/></svg>{{ tips[2] }}</p>
+          @if (!demo) {
+            <details><summary>Current weather</summary>
+              <label>City <input #cityInput [value]="city" maxlength="100"></label>
+              <button type="button" (click)="loadWeather(cityInput.value)">Check weather</button>
+              <p role="status">{{ weather }}</p>
+              <small>Checks this city with <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>.</small>
+            </details>
+          }
+        </article>
+        @if (trip.endDate >= today) {
+          <aside class="companion">
+            <svg viewBox="0 0 24 24"><path d="M10 3l2.5 7.5L20 13l-7.5 2.5L10 23l-2.5-7.5L0 13l7.5-2.5ZM19 1v7m-3.5-3.5h7"/></svg>
+            <div><small>Your travel companion</small>
+              @if (pending; as item) {
+                Your reservation for {{ item.provider }} is still pending.
+              } @else {
+                {{ bookings.length ? 'Check your confirmation numbers before you leave.' : 'Add your travel reservations to keep them together.' }}
+              }
+            </div>
+            <button (click)="openPlan(pending)" *ngIf="pending">Review reservation →</button>
+            <button (click)="setActiveTab('reservations')" *ngIf="!pending">View reservations →</button>
+          </aside>
+        }
+      </section>
+    }
 
     <section class="itinerary-section"
              *ngIf="activeTab === 'itinerary'">
@@ -168,6 +174,7 @@
               <div class="activity-information">
 
                 <strong>{{ activity.name }}</strong>
+                @if (activity.startTime) { <small>{{ activity.startTime }}{{ activity.endTime ? ' – ' + activity.endTime : '' }}</small> }
 
                 <p class="activity-location">
 
@@ -250,201 +257,177 @@
 
     </section>
 
-    <section class="snapshot-card"
-          *ngIf="activeTab === 'overview'">
-      <h2>Destination Snapshot</h2>
-
-      <p class="snapshot-season">{{ seasonInsight }}</p>
-      <p>{{ destinationSnapshot }}</p>
-
-      <div class="snapshot-tip">
-        <strong>Packing Reminder</strong>
-        <p>{{ packingSuggestion }}</p>
-      </div>
-    </section>
-
     <p class="message" *ngIf="message">{{ message }}</p>
 
-    <section class="detail-grid"
-        *ngIf="activeTab === 'itinerary' ||
-               activeTab === 'reservations'">
+    <app-reservations *ngIf="activeTab === 'reservations'"
+      [trip]="trip" [demo]="demo" [expanded]="reviewBooking" [bookings]="bookings" (bookingsChange)="updateBookings($event)">
+    </app-reservations>
 
-
-
-      <article class="detail-card"
-          *ngIf="activeTab === 'reservations'">
-        <div class="section-header">
-          <h2>{{ isEditingBooking ? 'Edit Booking' : 'Bookings' }}</h2>
-
-          <button
-            type="button"
-            *ngIf="!showBookingForm && !isEditingBooking"
-            (click)="startCreateBooking()">
-            Add Booking
-          </button>
+    @if (storageWarning) { <p role="alert">{{ storageWarning }}</p> }
+    @if (activeTab === 'saved-places') {
+      <section class="planning">
+        <header>
+          <div><h2>Saved places</h2><p>Keep track of places you’d love to visit.</p></div>
+          <button (click)="editPlace(placeEditor)">+ Save place</button>
+        </header>
+        @if (savedPlaces.length) {
+          <nav aria-label="Filter places">
+            @for (type of filters; track type) {
+              <button [attr.aria-pressed]="type === placeFilter" (click)="placeFilter = type">{{ type }}</button>
+            }
+          </nav>
+        }
+        <div class="places">
+          @for (place of visiblePlaces; track place.id) {
+            <article class="paper">
+              @if (place.photo) {
+                <div class="photo" [attr.data-scene]="place.photo"></div>
+              } @else {
+                <img class="photo" [src]="'assets/' + cover + '.jpg'" alt="">
+              }
+              <div class="place-body">
+                <div class="place-actions" (keydown.escape)="menuPlace = undefined; trigger.focus()">
+                  <button #trigger [attr.aria-label]="'Actions for ' + place.name" [attr.aria-expanded]="menuPlace === place"
+                    (click)="menuPlace = menuPlace === place ? undefined : place">•••</button>
+                  @if (menuPlace === place) {
+                    <div class="paper">
+                      <button (click)="editPlace(placeEditor, place)">Edit</button>
+                      <button (click)="removePlace(place)">Remove</button>
+                    </div>
+                  }
+                </div>
+                <small>{{ place.category }}</small>
+                <h3>{{ place.name }}</h3>
+                <p><svg viewBox="0 0 24 24"><path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg> {{ place.location }}</p>
+                @if (place.notes) { <p><em>{{ place.notes }}</em></p> }
+                @if (place.activityId) {
+                  <button class="scheduled" (click)="setActiveTab('itinerary')">✓ In itinerary</button>
+                } @else {
+                  <button class="link" (click)="schedule(place)">Add to itinerary →</button>
+                }
+              </div>
+            </article>
+          } @empty {
+            <div class="paper"><h3>A little inspiration goes a long way.</h3><p>Save a restaurant, park or sight for your trip.</p></div>
+          }
         </div>
+        @if (demo) { <p class="hint">Demo places are stored in this browser.</p> }
+        <dialog #placeEditor aria-labelledby="place-title">
+          <form #placeForm="ngForm" (ngSubmit)="savePlace(placeEditor)">
+            <h3 id="place-title">{{ draftPlace.id ? 'Edit place' : 'Save place' }}</h3>
+            <label>Name<input name="name" required maxlength="120" [(ngModel)]="draftPlace.name"></label>
+            <label>Location<input name="location" required maxlength="200" [(ngModel)]="draftPlace.location"></label>
+            <label>Category<select name="category" [(ngModel)]="draftPlace.category">
+              @for (type of placeTypes; track type) { <option>{{ type }}</option> }
+            </select></label>
+            <label>Notes (optional)<textarea name="notes" rows="3" maxlength="255" [(ngModel)]="draftPlace.notes"></textarea></label>
+            <footer><button type="button" (click)="placeEditor.close()">Cancel</button>
+              @if (placeError) { <p role="alert">{{ placeError }}</p> }
+              <button [disabled]="savingPlace || !draftPlace.name.trim() || !draftPlace.location.trim()">Save place</button></footer>
+          </form>
+        </dialog>
+      </section>
+    }
 
-        <form
-          *ngIf="showBookingForm || isEditingBooking"
-          #bookingFormRef="ngForm"
-          (ngSubmit)="isEditingBooking ? updateBooking() : addBooking()">
-
-          <div class="form-group">
-            <label for="bookingType">Type</label>
-            <select name="bookingType" id="bookingType" [(ngModel)]="newBooking.type" required>
-              <option *ngFor="let type of bookingTypeOptions" [value]="type">
-                {{ type }}
-              </option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="bookingProvider">Provider</label>
-            <input id="bookingProvider" name="bookingProvider" [(ngModel)]="newBooking.provider" required>
-          </div>
-
-          <div class="form-group">
-            <label for="bookingDate">Date</label>
-            <input id="bookingDate" type="date" name="bookingDate" [(ngModel)]="newBooking.bookingDate" required>
-          </div>
-
-          <div class="form-group">
-            <label for="confirmationNumber">Confirmation Number</label>
-            <input id="confirmationNumber" name="confirmationNumber" [(ngModel)]="newBooking.confirmationNumber">
-          </div>
-
-          <div class="form-group">
-            <label for="cost">Cost</label>
-            <input id="cost" type="text" name="cost" [(ngModel)]="newBooking.cost">
-          </div>
-
-          <div class="form-group">
-            <label for="bookingNotes">Notes</label>
-            <textarea id="bookingNotes" name="bookingNotes" [(ngModel)]="newBooking.notes"></textarea>
-          </div>
-
-          <div class="button-row">
-            <button type="submit" [disabled]="bookingFormRef.invalid || isBookingDateOutsideTrip">
-              {{ isEditingBooking ? 'Update Booking' : 'Add Booking' }}
-            </button>
-
-            <button type="button" (click)="resetBookingForm()">Cancel</button>
-          </div>
-        </form>
-
-        <div *ngIf="bookings.length === 0" class="empty-state">
-          <p>No bookings yet.</p>
-        </div>
-
-        <div class="list-block" *ngIf="bookings.length > 0">
-          <article class="item-card" *ngFor="let booking of bookings">
-            <h3>{{ booking.type }}</h3>
-
-            <p class="item-meta">{{ booking.provider }}</p>
-            <p class="item-meta">{{ booking.bookingDate }}</p>
-
-            <p class="item-meta" *ngIf="booking.cost != null">
-              Cost: ${{ booking.cost }}
-            </p>
-
-            <p class="item-meta" *ngIf="booking.confirmationNumber">
-              Confirmation: {{ booking.confirmationNumber }}
-            </p>
-
-            <p class="item-notes" *ngIf="booking.notes">
-              {{ booking.notes }}
-            </p>
-
-            <div class="summary-box">
-              <p><strong>Total Booking Cost:</strong> ${{ getTotalBookingCost() }}</p>
-
-              <p *ngIf="trip?.estimatedBudget">
-                <strong>Remaining Budget:</strong>
-                {{ (trip?.estimatedBudget ?? 0) - getTotalBookingCost() | currency }}
-              </p>
+    @if (activeTab === 'budget') {
+      @if (!totalsReady) { <p role="status">Budget unavailable until reservations and expenses load.</p> }
+      @if (totalsReady && budget; as costs) {
+        <section class="planning">
+          <header>
+            <div><h2>Trip budget</h2><p>Track payments, reservations and everyday spending.</p></div>
+            <button (click)="draftBudget = trip.estimatedBudget; budgetError = ''; budgetEditor.showModal()">Edit budget</button>
+          </header>
+          <article class="paper">
+            <div class="totals">
+              <div><small>Estimated budget</small><strong>{{ trip.estimatedBudget == null ? '—' : (trip.estimatedBudget | currency:'USD':'symbol':'1.0-2') }}</strong></div>
+              <div><small>Spent so far</small><strong>{{ costs.spent | currency:'USD':'symbol':'1.0-2' }}</strong></div>
+              <div [class.over]="costs.remaining < 0 && trip.estimatedBudget != null"><small>Remaining budget</small><strong>{{ trip.estimatedBudget == null || costs.missing.length ? '—' : (costs.remaining | currency:'USD':'symbol':'1.0-2') }}</strong></div>
             </div>
-
-            <div class="button-row">
-              <button type="button" (click)="editBooking(booking)">Edit</button>
-              <button type="button" (click)="deleteBooking(booking.id)">Delete</button>
+            <p>Paid reservations {{ costs.paid | currency }} · Other expenses {{ costs.manual | currency }} · Unpaid reservations {{ costs.unpaid | currency }}</p>
+            @if (trip.actualCost) {
+              <p>Reported spending {{ trip.actualCost | currency }} includes itemized payments. Only the difference of {{ costs.unitemized | currency }} is added.</p>
+            }
+            @if (costs.missing.length) {
+              <p role="alert">Incomplete totals. No rate for @for (b of costs.missing; track b.id) { {{ b.provider }} ({{ b.currency }}) }.</p>
+            } @else if (trip.estimatedBudget != null) {
+            <progress aria-label="Budget committed" max="100" [value]="costs.percent ?? (costs.total ? 100 : 0)"></progress>
+            <header><small>{{ trip.estimatedBudget == null ? 'Set a budget' : costs.remaining < 0 ? 'Over budget' : ((costs.percent || 0) | number:'1.0-1') + '% committed' }}</small><small>USD</small></header>
+            @if (currency !== 'USD' && rates[currency]) {
+              <p>Remaining ≈ {{ costs.remaining * rates[currency] | currency:currency:'code' }}</p>
+            }
+            }
+            @if (costs.foreign || currency !== 'USD') {
+              <small>Estimates use <a href="https://frankfurter.dev/" target="_blank" rel="noopener noreferrer">Frankfurter</a> rates {{ rateDate }}.
+                @if (rateError) { <button class="link" (click)="loadRates()">Retry rates</button> }
+              </small>
+            }
+          </article>
+          <article class="paper">
+            <header><h3>Other expenses</h3><button class="link" (click)="editExpense(expenseEditor)">+ Add expense</button></header>
+            <p class="hint">Record purchases outside your reservations. Mark paid bookings in Reservations.</p>
+            <div class="ledger">
+              @for (entry of expenses; track entry.id) {
+                <button (click)="editExpense(expenseEditor, entry)">
+                  <small>{{ entry.spentOn | date:'MMM d':'UTC' }}</small>
+                  <span>{{ entry.description }}</span><b>{{ entry.amount | currency }}</b>
+                </button>
+              }
             </div>
           </article>
-        </div>
-      </article>
-
-    </section>
-
-    <section class="saved-places-section"
-             *ngIf="activeTab === 'saved-places'">
-
-      <div class="saved-places-heading">
-        <h2>Saved places</h2>
-        <p>Keep track of places you'd love to visit.</p>
-      </div>
-
-      <div class="saved-places-empty"
-           *ngIf="savedPlaces.length === 0">
-
-        <h3>A little inspiration goes a long way.</h3>
-
-        <p>
-          Save restaurants, attractions and interesting
-          places as you plan your trip.
-        </p>
-
-      </div>
-
-      <div class="saved-places-grid">
-
-        <article class="saved-place-card"
-                 *ngFor="let place of savedPlaces">
-
-      <span class="place-category">
-        {{ place.category }}
-      </span>
-
-          <h3>{{ place.name }}</h3>
-
-          <p>{{ place.location }}</p>
-
-          <p *ngIf="place.notes">
-            {{ place.notes }}
-          </p>
-
-        </article>
-
-      </div>
-    </section>
-
-    <section class="budget-section"
-             *ngIf="activeTab === 'budget'">
-
-      <div class="budget-heading">
-        <h2>Trip Budget</h2>
-        <p>Manage your travel expenses and spending.</p>
-      </div>
-
-      <div class="budget-summary-grid">
-
-        <article class="budget-summary-card">
-          <span>Estimated budget</span>
-          <h3>{{ (trip?.estimatedBudget ?? 0) | currency }}</h3>
-        </article>
-
-        <article class="budget-summary-card">
-          <span>Reserved expenses</span>
-          <h3>{{ getTotalBookingCost() | currency }}</h3>
-        </article>
-
-        <article class="budget-summary-card">
-          <span>Remaining budget</span>
-          <h3>
-            {{ ((trip?.estimatedBudget ?? 0) - getTotalBookingCost()) | currency }}
-          </h3>
-        </article>
-
-      </div>
-    </section>
+          <article class="paper">
+            <h3>Reservations by category</h3>
+            @for (g of costs.groups; track g.name) {
+              <div class="cost">
+                <svg viewBox="0 0 24 24"><path [attr.d]="g.icon"/></svg>
+                <small>{{ g.title }}</small>
+                <div class="bar"><div [style.width.%]="100*g.cents/costs.groups[0].cents"></div></div>
+                <b>{{ g.cents/100 | currency:'USD':'symbol':'1.0-2' }}</b>
+              </div>
+            } @empty { <p>Add costs to your reservations to see a breakdown.</p> }
+          </article>
+          <header><h3>Reservation costs</h3><button class="link" (click)="setActiveTab('reservations')">View reservations →</button></header>
+          <article class="paper ledger">
+            @for (item of costs.items; track item.booking.id) {
+              <button (click)="openPlan(item.booking)">
+                <small>{{ item.booking.bookingDate | date:'MMM d':'UTC' }}</small>
+                <svg viewBox="0 0 24 24"><path [attr.d]="item.category.icon"/></svg>
+                <span>{{ item.booking.provider }}
+                  <span>{{ item.booking.paid ? 'Paid' : 'Unpaid' }}
+                    @if (item.booking.currency && item.booking.currency !== 'USD') { · {{ item.booking.cost | currency:item.booking.currency:'code' }} }
+                  </span>
+                  @if (item.booking.origin) { <span>{{ item.booking.origin }} → {{ item.booking.destination }}</span> }
+                </span>
+                <b>{{ item.booking.cost == null ? 'Add cost' : (item.cents/100 | currency:'USD':'symbol':'1.0-2') }}</b>
+              </button>
+            } @empty { <p>No reservations with available rates.</p> }
+          </article>
+          <p class="hint">Totals are in USD. Cancelled bookings are excluded. Remaining budget accounts for both paid and unpaid costs.</p>
+          <dialog #expenseEditor aria-labelledby="expense-title">
+            <form ngNativeValidate (ngSubmit)="saveExpense(expenseEditor)">
+              <h3 id="expense-title">{{ draftExpense.id ? 'Edit expense' : 'Add expense' }}</h3>
+              <label>Description<input name="description" maxlength="120" required [(ngModel)]="draftExpense.description"></label>
+              <label>Amount (USD)<input name="amount" type="number" required min="0.01" step="0.01" [(ngModel)]="draftExpense.amount"></label>
+              <label>Date<input name="spentOn" type="date" required [(ngModel)]="draftExpense.spentOn"></label>
+              @if (expenseError) { <p role="alert">{{ expenseError }}</p> }
+              <footer>
+                @if (draftExpense.id) { <button type="button" (click)="removeExpense(draftExpense, expenseEditor)">Remove</button> }
+                <button type="button" (click)="expenseEditor.close()">Cancel</button>
+                <button [disabled]="savingExpense || !draftExpense.description.trim()">Save expense</button>
+              </footer>
+            </form>
+          </dialog>
+          <dialog #budgetEditor aria-labelledby="budget-title">
+            <form #limitForm="ngForm" ngNativeValidate (ngSubmit)="saveBudget(budgetEditor)">
+              <h3 id="budget-title">Edit budget</h3>
+              <label>Estimated budget (USD)<input name="limit" type="number" min="0" step="0.01" required [(ngModel)]="draftBudget"></label>
+              @if (budgetError) { <p role="alert">{{ budgetError }}</p> }
+              <footer><button type="button" (click)="budgetEditor.close()">Cancel</button>
+                <button [disabled]="limitForm.invalid || savingBudget">Save budget</button></footer>
+            </form>
+          </dialog>
+        </section>
+      }
+    }
 
     <dialog
       #activityDialog
@@ -470,6 +453,7 @@
         *ngIf="showActivityForm || isEditingActivity"
         #activityFormRef="ngForm"
         (ngSubmit)="isEditingActivity ? updateActivity() : addActivity()">
+        @if (message) { <p role="alert">{{ message }}</p> }
 
         <div class="form-group">
           <label for="activityName">Name</label>
@@ -480,11 +464,13 @@
 
         <div class="form-group">
           <label for="activityDate">Date</label>
-          <input id="activityDate" type="date" name="activityDate" [(ngModel)]="newActivity.activityDate" required>
+          <input id="activityDate" [min]="trip.startDate" [max]="trip.endDate" type="date" name="activityDate" [(ngModel)]="newActivity.activityDate" required>
         </div>
 
 
         <div class="form-group">
+          <label>Start time (optional)<input type="time" name="startTime" [(ngModel)]="newActivity.startTime"></label>
+          <label>End time (optional)<input type="time" name="endTime" [(ngModel)]="newActivity.endTime"></label>
           <label for="activityLocation">Location</label>
           <input id="activityLocation" name="activityLocation" [(ngModel)]="newActivity.location" placeholder="Enter a place or address" required>
         </div>
@@ -492,7 +478,7 @@
         </div>
         <div class="form-group">
           <label for="activityNotes">Notes</label>
-          <textarea id="activityNotes" name="activityNotes" [(ngModel)]="newActivity.notes"></textarea>
+          <textarea id="activityNotes" name="activityNotes" maxlength="255" [(ngModel)]="newActivity.notes"></textarea>
         </div>
 
         <div class="button-row">

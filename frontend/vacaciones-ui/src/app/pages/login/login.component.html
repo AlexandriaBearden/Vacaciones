@@ -1,59 +1,44 @@
-<div class="login-shell">
+<main class="login-shell">
+  <app-destination-carousel />
 
-  <section class="login-visual">
-    <div class="visual-copy">
+  <section class="panel">
+    <a class="brand" routerLink="/" aria-label="Vacaciones home">Vacaciones</a>
+    <form (ngSubmit)="login()">
+      <p class="intro">Your next adventure awaits</p>
+      <h1>Welcome <em>back.</em></h1>
+      <p>The world is waiting for you.</p>
 
-    </div>
-  </section>
+      <label for="username">Username</label>
+      <input id="username" name="username" autocomplete="username" placeholder="Enter your username"
+             [(ngModel)]="user.username" (input)="onInputChange()" required>
 
-  <section class="login-panel">
-
-    <div class="login-card">
-      <h1>Vacaciones</h1>
-
-      <div class="accent-line"></div>
-
-      <p class="subtitle">Plan well. Travel deeply.</p>
-
-      <form (ngSubmit)="login()">
-
-        <div class="form-group">
-          <label>USERNAME</label>
-          <input
-            name="username"
-            [(ngModel)]="user.username"
-            (input)="onInputChange()"
-            required
-          >
-        </div>
-
-        <div class="form-group">
-          <label>PASSWORD</label>
-          <input
-            name="password"
-            type="password"
-            [(ngModel)]="user.password"
-            (input)="onInputChange()"
-            required
-          >
-        </div>
-
-        <button type="submit" [disabled]="isLoading">
-          {{ isLoading ? 'LOGGING IN' : 'LOG IN' }}
+      <label for="password">Password</label>
+      <div class="password">
+        <input id="password" name="password" [type]="showPassword ? 'text' : 'password'"
+               autocomplete="current-password" placeholder="Enter your password"
+               [(ngModel)]="user.password" (input)="onInputChange()" required>
+        <button type="button" [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+                (click)="showPassword = !showPassword">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/>
+            <circle cx="12" cy="12" r="3"/>
+            @if (showPassword) { <path d="M3 3L21 21"/> }
+          </svg>
         </button>
-
-      </form>
-
-      <div class="divider">
-        <span></span>
-        <p>OR</p>
-        <span></span>
       </div>
-
-      <a routerLink="/register" class="create-link">Create Account</a>
-
-      <p class="message">{{ message }}</p>
-    </div>
+      <div class="options">
+      <label class="remember">
+        <input name="remember" type="checkbox" [(ngModel)]="rememberUsername">
+        Remember username
+      </label>
+      <app-account [reset]="true" (submit)="$event.stopPropagation()" />
+      </div>
+      @if (message) { <p class="message" role="alert">{{ message }}</p> }
+      <button class="submit" type="submit" [disabled]="isLoading">
+        {{ isLoading ? 'Signing in…' : 'Sign in →' }}
+      </button>
+      <div class="signup">New to Vacaciones? <a routerLink="/register">Create an account</a></div>
+    </form>
+    <footer>Made for the curious traveler.</footer>
   </section>
-
-</div>
+</main>

@@ -1,87 +1,69 @@
-<div class="register-shell">
-
-  <section class="register-visual"></section>
-
-  <section class="register-panel">
-
-    <div class="register-card">
-
-      <h1> Vacaciones </h1>
-      <div class="accent-line"></div>
-
-      <p class="subtitle"> Create your profile. </p>
-
-      <form (ngSubmit)="register()">
-
-        <div class="form-grid">
-
-          <div class="form-group">
-            <label> First Name </label>
-            <input
-              name="firstName"
-              [(ngModel)]="user.firstName"
-              (input)="onInputChange()"
-              required>
-          </div>
-
-          <div class="form-group">
-            <label> Username </label>
-            <input
-              name="username"
-              [(ngModel)]="user.username"
-              (input)="onInputChange()"
-              required>
-          </div>
-
-          <div class="form-group">
-            <label> Password </label>
-            <input
-              name="password"
-              type="password"
-              [(ngModel)]="user.password"
-              (input)="onInputChange()"
-              required>
-          </div>
-
-          <div class="form-group">
-            <label> Home City </label>
-            <input
-              name="homeCity"
-              [(ngModel)]="user.homeCity"
-              (input)="onInputChange()"
-              >
-          </div>
-
-          <div class="form-group">
-            <label> Home State </label>
-            <input
-              name="homeState"
-              [(ngModel)]="user.homeState"
-              (input)="onInputChange()"
-              >
-          </div>
-
-          <div class="form-group">
-            <label> Travel Style </label>
-            <input
-              name="travelStyle"
-              [(ngModel)]="user.travelStyle"
-              (input)="onInputChange()"
-              placeholder="Relaxed, luxury...">
-          </div>
-
+<main class="login-shell">
+  <figure>
+    <img src="assets/lisbon.jpg" alt="Lisbon rooftops at sunset">
+    <figcaption>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/>
+        <circle cx="12" cy="10" r="3"/>
+      </svg>
+      Lisbon, Portugal
+    </figcaption>
+  </figure>
+  <section class="panel">
+    <a class="brand" routerLink="/" aria-label="Vacaciones home">Vacaciones</a>
+    <form (ngSubmit)="register()">
+      <p class="intro">Your first trip starts here</p>
+      <h1>Create your <em>account.</em></h1>
+      <div class="pair">
+        <div>
+          <label for="firstName">First name</label>
+          <input id="firstName" name="firstName" autocomplete="given-name" placeholder="Your first name"
+                 [(ngModel)]="user.firstName" (input)="onInputChange()" required>
         </div>
-
-        <button type="submit" [disabled]="isLoading"> {{ isLoading ? 'CREATING ACCOUNT' : 'CREATE ACCOUNT' }} </button>
-
-      </form>
-
-      <a routerLink="/" class="login-link"> Back to Login </a>
-
-      <p class="message"> {{ message }} </p>
-
-    </div>
-
+        <div>
+          <label for="username">Username</label>
+          <input id="username" name="username" autocomplete="username" placeholder="Choose a username"
+                 [(ngModel)]="user.username" (input)="onInputChange()" required>
+        </div>
+      </div>
+      <label for="password">Password</label>
+      <div class="password">
+        <input id="password" name="password" [type]="showPassword ? 'text' : 'password'"
+               autocomplete="new-password" placeholder="At least 8 characters"
+               [(ngModel)]="user.password" (input)="onInputChange()" required>
+        <button type="button" [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+                (click)="showPassword = !showPassword">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/>
+            <circle cx="12" cy="12" r="3"/>
+            @if (showPassword) { <path d="M3 3L21 21"/> }
+          </svg>
+        </button>
+      </div>
+      <fieldset>
+        <legend>Travel profile · Optional</legend>
+        <div class="pair">
+          <div>
+            <label for="homeCity">Home city</label>
+            <input id="homeCity" name="homeCity" autocomplete="address-level2" placeholder="City"
+                   [(ngModel)]="user.homeCity" (input)="onInputChange()">
+          </div>
+          <div>
+            <label for="homeState">Home state</label>
+            <input id="homeState" name="homeState" autocomplete="address-level1" placeholder="State"
+                   [(ngModel)]="user.homeState" (input)="onInputChange()">
+          </div>
+        </div>
+        <label for="travelStyle">Travel style</label>
+        <input id="travelStyle" name="travelStyle" placeholder="Relaxed, adventurous, luxury…"
+               [(ngModel)]="user.travelStyle" (input)="onInputChange()">
+      </fieldset>
+      @if (message) { <p class="message" role="status">{{ message }}</p> }
+      <button class="submit" type="submit" [disabled]="isLoading">
+        {{ isLoading ? 'Creating account…' : 'Create account →' }}
+      </button>
+      <div class="signup">Already have an account? <a routerLink="/login">Sign in</a></div>
+    </form>
+    <footer>Made for the curious traveler.</footer>
   </section>
-
-</div>
+</main>

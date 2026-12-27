@@ -6,12 +6,11 @@ import com.vacaciones.vacaciones_api.repository.TripRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
 import java.util.List;
 
 @RestController
 @RequestMapping("/api")
-@CrossOrigin(origins = "http://localhost:4200",
-            methods = {RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT, RequestMethod.DELETE, RequestMethod.OPTIONS})
 public class BookingController {
 
     private final BookingRepository bookingRepository;
@@ -23,43 +22,42 @@ public class BookingController {
     }
 
     @GetMapping("/trips/{tripId}/bookings")
-    public ResponseEntity<List<Booking>> getBookings(@PathVariable Long tripId) {
-      return tripRepository.findById(tripId)
+    public ResponseEntity<List<Booking>> getBookings(Principal caller, @PathVariable Long tripId) {
+      return tripRepository.findByIdAndUser_Username(tripId, caller.getName())
               .map(trip -> ResponseEntity.ok(bookingRepository.findByTrip(trip)))
               .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping("/trips/{tripId}/bookings")
-    public ResponseEntity<Booking> createBooking(@PathVariable Long tripId, @RequestBody Booking booking) {
-        return tripRepository.findById(tripId)
+    public ResponseEntity<Booking> createBooking(Principal caller, @PathVariable Long tripId, @RequestBody Requests.BookingInput input) {
+        return tripRepository.findByIdAndUser_Username(tripId, caller.getName())
                 .map(trip -> {
+                    var booking = new Booking();
                     booking.setTrip(trip);
+                    input.apply(booking);
                     return ResponseEntity.ok(bookingRepository.save(booking));
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PutMapping("/bookings/{id}")
-    public ResponseEntity<Booking> updateBooking(@PathVariable Long id, @RequestBody Booking booking) {
-        return bookingRepository.findById(id)
+    public ResponseEntity<Booking> updateBooking(Principal caller, @PathVariable Long id, @RequestBody Requests.BookingInput input) {
+        return bookingRepository.findByIdAndTrip_User_Username(id, caller.getName())
                 .map(existing -> {
-                    existing.setType(booking.getType());
-                    existing.setProvider(booking.getProvider());
-                    existing.setBookingDate(booking.getBookingDate());
-                    existing.setConfirmationNumber(booking.getConfirmationNumber());
-                    existing.setCost(booking.getCost());
-                    existing.setNotes(booking.getNotes());
+                    input.apply(existing);
                     return ResponseEntity.ok(bookingRepository.save(existing));
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @org.springframework.transaction.annotation.Transactional
     @DeleteMapping("/bookings/{id}")
-    public ResponseEntity<?> deleteBooking(@PathVariable Long id) {
-        if (!bookingRepository.existsById(id)) {
+    public ResponseEntity<?> deleteBooking(Principal caller, @PathVariable Long id) {
+        var owned = bookingRepository.findByIdAndTrip_User_Username(id, caller.getName());
+        if (owned.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
-        bookingRepository.deleteById(id);
+        bookingRepository.delete(owned.get());
         return ResponseEntity.noContent().build();
     }
 }

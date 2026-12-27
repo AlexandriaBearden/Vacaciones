@@ -2,68 +2,99 @@ package com.vacaciones.vacaciones_api.controller;
 
 import com.vacaciones.vacaciones_api.model.User;
 import com.vacaciones.vacaciones_api.repository.UserRepository;
-import org.apache.coyote.Response;
-import org.mindrot.jbcrypt.BCrypt;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 
+import java.security.Principal;
 import java.util.HashMap;
 import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(
-             origins = "http://localhost:4200",
-             methods = {RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT, RequestMethod.DELETE, RequestMethod.OPTIONS})
 public class AuthController {
 
     private final UserRepository userRepository;
 
-    public AuthController(UserRepository userRepository) {
+    private final AuthenticationManager manager;
+    private final BCryptPasswordEncoder passwords;
+    private final HttpSessionSecurityContextRepository sessions;
+
+    public AuthController(UserRepository userRepository, AuthenticationManager manager,
+                          BCryptPasswordEncoder passwords, HttpSessionSecurityContextRepository sessions) {
         this.userRepository = userRepository;
+        this.manager = manager;
+        this.passwords = passwords;
+        this.sessions = sessions;
+    }
+
+    @GetMapping("/csrf")
+    public Map<String,String> csrf(CsrfToken token) {
+        return Map.of("token", token.getToken());
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<?> me(Principal caller) {
+        return userRepository.findByUsername(caller.getName())
+            .map(user -> ResponseEntity.ok(buildUserResponse(user)))
+            .orElse(ResponseEntity.status(401).build());
     }
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody User user) {
-        if (user.getUsername() == null || user.getUsername().isBlank()
-        || user.getPassword() == null || user.getPassword().isBlank()) {
-            return ResponseEntity.badRequest().body("Error: Username and Password are required");
-        }
-
+    public ResponseEntity<?> register(@RequestBody Requests.Registration input) {
+        User user = input.create();
         if (userRepository.findByUsername(user.getUsername()).isPresent()) {
-            return ResponseEntity.badRequest().body("Error: Username already in use.");
+            return ResponseEntity.status(409).body(Map.of("message", "Username already in use."));
         }
-
-        user.setPassword(BCrypt.hashpw(user.getPassword(), BCrypt.gensalt()));
+        user.setPassword(passwords.encode(input.password()));
         User saved = userRepository.save(user);
 
         return ResponseEntity.ok(buildUserResponse(saved));
     }
 
+    public record Credentials(String username, String password) {}
+
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody User user) {
-        return userRepository.findByUsername(user.getUsername())
-                .map(existing -> {
-                    if (BCrypt.checkpw(user.getPassword(), existing.getPassword())) {
-                        return ResponseEntity.ok(buildUserResponse(existing));
-                    } else {
-                        return ResponseEntity.status(401).body("Error: Incorrect username or password.");
-                    }
-                })
-                .orElse(ResponseEntity.status(401).body("Error: Incorrect username or password."));
+    public ResponseEntity<?> login(@RequestBody Credentials credentials, HttpServletRequest request,
+                                   HttpServletResponse response) {
+        if (credentials.username() == null || credentials.password() == null || credentials.password().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+            throw new Requests.Invalid("Username and password are required.");
+        }
+        try {
+            var account = userRepository.findByUsername(credentials.username());
+            var auth = manager.authenticate(UsernamePasswordAuthenticationToken.unauthenticated(
+                credentials.username(), credentials.password()));
+            // Replace the anonymous session and its CSRF token at the authentication boundary.
+            var previous = request.getSession(false);
+            if (previous != null) previous.invalidate();
+            var context = SecurityContextHolder.createEmptyContext();
+            context.setAuthentication(auth);
+            SecurityContextHolder.setContext(context);
+            var user = account.orElseThrow();
+            request.getSession().setAttribute("owner", user.getId());
+            request.getSession().setAttribute("revision", user.getCredentialRevision());
+            sessions.saveContext(context, request, response);
+            return me(auth);
+        } catch (AuthenticationException ex) {
+            return ResponseEntity.status(401).body(Map.of("message", "Incorrect username or password."));
+        }
     }
 
     @PutMapping("/users/{id}")
-    public ResponseEntity<?> updateUserProfile(@PathVariable Long id, @RequestBody User updatedUser) {
-        return userRepository.findById(id)
+    public ResponseEntity<?> updateUserProfile(Principal caller, @PathVariable Long id, @RequestBody Requests.Profile input) {
+        return userRepository.findByIdAndUsername(id, caller.getName())
                 .map(existing -> {
-                    existing.setFirstName(updatedUser.getFirstName());
-                    existing.setHomeCity(updatedUser.getHomeCity());
-                    existing.setHomeState(updatedUser.getHomeState());
-                    existing.setPreferredCurrency(updatedUser.getPreferredCurrency());
-                    existing.setPreferredTemperatureUnit(updatedUser.getPreferredTemperatureUnit());
-                    existing.setTravelStyle(updatedUser.getTravelStyle());
+                    input.apply(existing);
 
                     User saved = userRepository.save(existing);
 
@@ -75,6 +106,7 @@ public class AuthController {
     private Map<String, Object> buildUserResponse(User user) {
         Map<String, Object> response = new HashMap<>();
 
+        response.put("version", user.getVersion());
         response.put("id", user.getId());
         response.put("username", user.getUsername());
         response.put("firstName", user.getFirstName());
